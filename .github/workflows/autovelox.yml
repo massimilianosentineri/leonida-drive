@@ -3,7 +3,7 @@ name: Aggiorna autovelox
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/autovelox.yml']
+    paths: ['.github/workflows/autovelox.yml', 'dati/autovelox.py']
 permissions:
   contents: write
 jobs:
@@ -12,20 +12,10 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && pip install -q osmium
       - run: curl -fsSL --retry 3 -o italia.osm.pbf https://download.geofabrik.de/europe/italy-latest.osm.pbf
-      - run: osmium tags-filter italia.osm.pbf n/highway=speed_camera -o v.osm.pbf && osmium export v.osm.pbf -f geojson -o v.geojson
-      - run: |
-          python3 - <<'PY'
-          import json,re,datetime
-          out=[]
-          for f in json.load(open('v.geojson'))['features']:
-              if f['geometry']['type']!='Point' or f['properties'].get('highway')!='speed_camera': continue
-              x,y=f['geometry']['coordinates']; m=re.match(r'\d+',f['properties'].get('maxspeed','')); out.append([round(x,5),round(y,5),int(m[0]) if m else 0])
-          assert len(out)>500,len(out)
-          json.dump(dict(data=datetime.date.today().isoformat(),fonte='© OpenStreetMap contributors, ODbL',punti=sorted(out)),open('autovelox.json','w'),ensure_ascii=False,separators=(',',':'))
-          print(len(out),'autovelox')
-          PY
+      - run: osmium tags-filter italia.osm.pbf n/highway=speed_camera r/type=enforcement -o v.osm.pbf
+      - run: python3 dati/autovelox.py v.osm.pbf autovelox.json
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

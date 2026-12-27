@@ -1,0 +1,26 @@
+name: Aggiorna carburanti
+# Ogni mattina scarica i prezzi del Ministero e li pubblica nel ramo "dati", che contiene sempre un solo commit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 7 * * *'
+  push:
+    paths: ['.github/workflows/carburanti.yml', 'dati/carburanti.py']
+permissions:
+  contents: write
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in anagrafica_impianti_attivi prezzo_alle_8; do curl -fsSL --retry 4 --retry-all-errors -m 120 -o $f.csv https://www.mimit.gov.it/images/exportCSV/$f.csv; head -3 $f.csv; done
+      - run: python3 dati/carburanti.py anagrafica_impianti_attivi.csv prezzo_alle_8.csv carburanti.json && ls -la carburanti.json
+      - uses: actions/upload-artifact@v4
+        with: {name: carburanti, path: carburanti.json, retention-days: 3}
+      - if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir /tmp/d && cp carburanti.json /tmp/d && cd /tmp/d && git init -q -b dati && git add . 
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Prezzi carburanti"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dati
