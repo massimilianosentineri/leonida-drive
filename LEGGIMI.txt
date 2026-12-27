@@ -19,6 +19,7 @@ Consigli per la guida
 - Carburante: filtro "Benzina" per i prezzi vicini, oppure "Carburante" nella scheda del percorso.
 - Senza rete: l'app si apre e mostra le zone già viste; in guida scarica in anticipo i prossimi 30 km. Ricerca e nuovi percorsi richiedono la rete.
 - Voce: in Impostazioni, Voce della guida scegli Paola, Serena o Riccardo. Si scaricano una volta (60-90 MB) e poi parlano dal telefono.
+- Troppe icone sulla mappa? Impostazioni, Icone, "Quali vedere".
 - Bussola: su iPhone, al primo tocco, consenti l'accesso a movimento e orientamento. iPhone lo chiede a ogni apertura; si può spegnere in Impostazioni, Avvisi e bussola.
 
 Servizi gratuiti usati, senza chiavi

@@ -29,5 +29,8 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - `dati/`: script Python per `autovelox.json` (con senso di marcia, dove noto) e per i carburanti MIMIT. I prezzi si aggiornano ogni mattina da Actions e vanno solo nel ramo `dati`, che ha sempre un solo commit
 - Prestazioni: densità della mappa limitata a 2x, percorso disegnato a pezzi in guida (`paintRoute`), niente sfocature CSS sopra la mappa
 - Impostazioni: elenco `settings()` con una pagina per voce; la vista predefinita sta in `cam` (`lido-cam`: pulsante freccia e guida)
+- `hide` (`lido-hide`): categorie nascoste sulla mappa; i filtri in alto le mostrano comunque
+- Freccia a tre quarti dello schermo quando la mappa la segue: `arrowPad`, calcolato in `lift()`
+- Voce scelta: `startVoice` la riprende all'apertura; la scelta (`nav.voce`) non va mai azzerata se un avvio non riesce
 - Link: `readLink` legge Google Maps, Mappe, Waze, OSM e coordinate; si aprono da "Apri un link copiato", incollando nella ricerca o con `?link=`. I link corti non si possono risolvere dal browser
 - Orizzontale basso (`car()`, `leftPad`): formato da auto, pannelli a sinistra. CarPlay vero richiede un'app nativa con autorizzazione Apple per la navigazione: non fattibile come web app

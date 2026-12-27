@@ -90,12 +90,12 @@ function mapStyle(T,src,st){
  txt('sea-n','water_name',['!=',['get','class'],'swimming_pool'],{'text-size':14,'text-max-width':7,'symbol-placement':'point'},{'text-color':T.shore,'text-halo-color':T.water,'text-halo-width':1.5},{minzoom:9});
  const icon=['concat','i-',CAT_EXPR];
  const iconSize=['interpolate',['linear'],['zoom'],13.5,.62*st.size/100,16,.86*st.size/100,18,1.12*st.size/100];
- const poi=['all',['!=',CAT_EXPR,''],...(st.filter?[['in',CAT_EXPR,['literal',st.filter]]]:[])];
+ const poi=['all',['!=',CAT_EXPR,''],...(st.filter?[['in',CAT_EXPR,['literal',st.filter]]]:st.hide.length?[['!',['in',CAT_EXPR,['literal',st.hide]]]]:[])];
  L.push({id:'poi',type:'symbol',source:'map','source-layer':'poi',minzoom:st.filter?12.5:13.6,filter:poi,layout:{
   'icon-image':icon,'icon-size':iconSize,'icon-anchor':'bottom','icon-padding':st.filter?0:3,'symbol-sort-key':['+',['*',CAT_RANK,20],['coalesce',['get','rank'],30]],
   'text-field':['step',['zoom'],'',st.filter?15.4:16.6,NAME],'text-font':UI_FONT,'text-size':13,'text-anchor':'top','text-offset':[0,.15],'text-max-width':8,'text-optional':true},
   paint:{'text-color':T.label,'text-halo-color':T.halo,'text-halo-width':1.8}});
- L.push({id:'air',type:'symbol',source:'map','source-layer':'aerodrome_label',minzoom:9,layout:{'icon-image':'i-aeroporto','icon-size':iconSize,'icon-anchor':'bottom','text-field':['step',['zoom'],'',12,NAME],'text-font':UI_FONT,'text-size':13,'text-anchor':'top','text-optional':true},paint:{'text-color':T.label,'text-halo-color':T.halo,'text-halo-width':1.8}});
+ if(st.filter||!st.hide.includes('aeroporto'))L.push({id:'air',type:'symbol',source:'map','source-layer':'aerodrome_label',minzoom:9,layout:{'icon-image':'i-aeroporto','icon-size':iconSize,'icon-anchor':'bottom','text-field':['step',['zoom'],'',12,NAME],'text-font':UI_FONT,'text-size':13,'text-anchor':'top','text-optional':true},paint:{'text-color':T.label,'text-halo-color':T.halo,'text-halo-width':1.8}});
  txt('zone-n','place',cls('suburb','neighbourhood','quarter','village','hamlet'),{'text-font':ZONE_FONT,'text-size':zoom(11,13,15,21,17,28),'text-max-width':7,'text-padding':14},{'text-halo-width':2.4},{minzoom:11,maxzoom:17});
  txt('city-n','place',cls('city','town'),{'text-font':ZONE_FONT,'text-size':['interpolate',['linear'],['zoom'],4,13,8,['match',['get','class'],'city',22,15],12,['match',['get','class'],'city',36,24]],'text-max-width':8,'symbol-sort-key':['coalesce',['get','rank'],20]},{'text-halo-width':2.6},{minzoom:4,maxzoom:13.5});
  txt('land-n','place',cls('country'),{'text-font':ZONE_FONT,'text-size':20,'text-max-width':7},{'text-halo-width':2.4},{maxzoom:6});
