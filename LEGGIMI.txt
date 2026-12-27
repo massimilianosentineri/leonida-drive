@@ -17,7 +17,7 @@ Consigli per la guida
 - Casa, Lavoro e recenti: tocca la barra di ricerca vuota. Restano solo sul telefono.
 - Carburante: filtro "Benzina" per i prezzi vicini, oppure "Carburante" nella scheda del percorso.
 - Senza rete: l'app si apre e mostra le zone già viste; in guida scarica in anticipo i prossimi 30 km. Ricerca e nuovi percorsi richiedono la rete.
-- Voce: nella scheda del percorso tocca "Voce" per scegliere Paola o Riccardo. Si scaricano una volta (60-90 MB) e poi parlano dal telefono.
+- Voce: nella scheda del percorso tocca "Voce" per scegliere Paola, Serena o Riccardo. Si scaricano una volta (60-90 MB) e poi parlano dal telefono.
 - Bussola: su iPhone, al primo tocco, consenti l'accesso a movimento e orientamento.
 
 Servizi gratuiti usati, senza chiavi
@@ -26,6 +26,6 @@ Servizi gratuiti usati, senza chiavi
 - Percorsi, corsie e limiti: Valhalla di FOSSGIS, con OSRM di FOSSGIS come riserva
 - Autovelox: elenco per l'Italia da OpenStreetMap, nel file autovelox.json. Per aggiornarlo: Actions, "Aggiorna autovelox", Run workflow
 - Prezzi carburanti: open data del Ministero (MIMIT), licenza IODL 2.0
-- Voci: Piper, scaricate da Hugging Face e jsDelivr
+- Voci: Piper, scaricate da Hugging Face e jsDelivr (Serena: dati "committa/serena-synthetic-it-27h", CC-BY-4.0)
 - Traffico (facoltativo, con la tua chiave): TomTom
 Ricevono solo quello che serve: il testo cercato, partenza e arrivo, la linea del percorso.

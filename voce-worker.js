@@ -1,6 +1,6 @@
 /* Voce neurale Piper: gira tutta sul telefono, in un processo separato per non rallentare la mappa */
 const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/',FON='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize',HF='https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/';
-const VOCI={paola:'paola/medium/it_IT-paola-medium.onnx',riccardo:'riccardo/x_low/it_IT-riccardo-x_low.onnx'};
+const VOCI={paola:'paola/medium/it_IT-paola-medium.onnx',serena:'serena/medium/it_IT-serena-medium.onnx',riccardo:'riccardo/x_low/it_IT-riccardo-x_low.onnx'};
 let conf,sess,fonW,fonD,coda=Promise.resolve();
 let solo=false;
 async function prendi(url,quota){ // scarica una volta sola, poi resta in memoria sul dispositivo

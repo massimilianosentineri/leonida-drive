@@ -305,7 +305,7 @@ function choose(i,fit){route=routes[i];const p=route.to;push();if(route.cams===u
 const spoken=m=>m<950?`${Math.round(m/50)*50||50} metri`:m<1300?'un chilometro':`${(Math.round(m/100)/10).toString().replace('.',',').replace(/,0$/,'')} chilometri`;
 function speakBase(t,now){if(!('speechSynthesis'in window))return;if(now)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);return u}
 /* Voci neurali Piper: calcolate sul telefono da voce-worker.js; se mancano o tardano parla la voce di base */
-const VOICES={base:['Base','Quella del telefono, niente da scaricare'],paola:['Paola','La più naturale, circa 90 MB'],riccardo:['Riccardo','Più leggera, circa 60 MB']};
+const VOICES={base:['Base','Quella del telefono, niente da scaricare'],paola:['Paola','Naturale, circa 90 MB'],serena:['Serena','Naturale, circa 90 MB'],riccardo:['Riccardo','Più leggera, circa 60 MB']};
 const V={ready:'',gen:0,cache:new Map,q:[],src:null};
 function unlock(){if(nav.voce==='base')return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{V.ac??=new(window.AudioContext||window.webkitAudioContext);if(V.ac.state!=='running')V.ac.resume().catch(()=>{})}catch{}} // l'audio si sblocca solo durante un tocco
 function hush(){V.q=[];const s=V.src;V.src=null;try{s?.stop()}catch{}window.speechSynthesis?.cancel()}
