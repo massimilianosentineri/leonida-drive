@@ -16,5 +16,5 @@ Servizi gratuiti usati, senza chiavi
 - Mappa: OpenFreeMap (dati OpenStreetMap)
 - Ricerca: Photon di komoot e Nominatim di OpenStreetMap
 - Percorsi: Valhalla di FOSSGIS, con OSRM di FOSSGIS come riserva
-- Autovelox: OpenStreetMap tramite overpass.private.coffee
+- Autovelox: elenco per l'Italia da OpenStreetMap, nel file autovelox.json. Per aggiornarlo: Actions, "Aggiorna autovelox", Run workflow
 Ricevono solo quello che serve: il testo cercato, partenza e arrivo, la linea del percorso.

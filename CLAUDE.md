@@ -15,7 +15,7 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Pubblicazione: push su `main`, GitHub Pages si aggiorna in un paio di minuti
 
 ## Servizi (gratuiti, senza chiave, con limiti d'uso)
-- Mappa OpenFreeMap; ricerca Photon mentre si scrive e Nominatim solo premendo Invio (al massimo una richiesta al secondo); percorsi Valhalla FOSSGIS (riserva OSRM), al massimo una richiesta al secondo; autovelox da OpenStreetMap via overpass.private.coffee
+- Mappa OpenFreeMap; ricerca Photon mentre si scrive e Nominatim solo premendo Invio (al massimo una richiesta al secondo); percorsi Valhalla FOSSGIS (riserva OSRM), al massimo una richiesta al secondo; autovelox dal file `autovelox.json` (solo Italia, da OpenStreetMap), che si rigenera a mano da Actions, "Aggiorna autovelox"
 
 ## Note
 - La versione dentro Claude (dati di Monaco inclusi) si attiva solo con `<meta name="demo">`: qui non serve

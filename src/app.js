@@ -157,17 +157,14 @@ async function getRoutes(a,b,heading){
   return[{coords:r.geometry.coordinates,distance:r.distance,duration:r.duration,via:'OSRM',spare:true,steps:r.legs.flatMap(l=>l.steps).map(s=>{const o={type:s.maneuver.type,mod:s.maneuver.modifier,exit:s.maneuver.exit,name:s.name,at};at+=s.distance;return o})}]}}
 
 /* Autovelox fissi segnati su OpenStreetMap lungo il percorso */
-const CELL=.5,camKey=p=>Math.floor(p[1]/CELL)+','+Math.floor(p[0]/CELL),nap=ms=>new Promise(r=>setTimeout(r,ms));
-let camBox=store.get('cams',{});
+let camList; // elenco per l'Italia, nel file autovelox.json accanto alla pagina
 async function loadCams(r){r.cams=null;if(DEMO||!nav.cams||nav.mode!=='auto')return;
- const cells=[...new Set(r.coords.map(camKey))],old=Date.now()-14*864e5,todo=cells.filter(k=>!(camBox[k]?.[0]>old));let ok=true;
- for(let i=0;i<todo.length&&ok;i+=16){const part=todo.slice(i,i+16),q='[out:json][timeout:25];('+part.map(k=>{const[a,b]=k.split(',').map(v=>v*CELL);return`node["highway"="speed_camera"](${a},${b},${a+CELL},${b+CELL});`}).join('')+');out;';ok=false;
-  for(const wait of[0,2500,6000]){if(wait)await nap(wait);if(route!==r)return;try{const j=await ask('https://overpass.private.coffee/api/interpreter',{method:'POST',body:new URLSearchParams({data:q})},28000);if(!Array.isArray(j.elements)||j.remark)throw 0;
-   part.forEach(k=>camBox[k]=[Date.now(),[]]);j.elements.forEach(n=>camBox[camKey([n.lon,n.lat])]?.[1].push([n.lon,n.lat,parseInt(n.tags?.maxspeed)||0]));ok=true;break}catch{}}}
- store.set('cams',camBox);const T=track(r),have=cells.filter(k=>camBox[k]);
- r.cams=!ok&&!have.length?'no':have.flatMap(k=>camBox[k][1]).map(([x,y,max])=>{const m=T.project([x,y]);return{at:[x,y],d:m.d,x:m.x,max}}).filter(c=>c.x<40).sort((a,b)=>a.d-b.d);r.camPart=!ok;
+ try{camList??=(await ask('autovelox.json',{},25000)).punti;const box=r.coords.reduce((b,[x,y])=>[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)],[180,90,-180,-90]),near=new Set(r.coords.flatMap(([x,y])=>{const a=Math.round(x*50),b=Math.round(y*50),o=[];for(let i=-1;i<2;i++)for(let k=-1;k<2;k++)o.push((a+i)+','+(b+k));return o})),long=[];
+  for(let i=1;i<r.coords.length;i++)if(dist(r.coords[i-1],r.coords[i])>1200)long.push(i); // tratti dritti molto lunghi: niente scarto rapido
+  const T=track(r);r.cams=camList.filter(([x,y])=>x>box[0]-.01&&x<box[2]+.01&&y>box[1]-.01&&y<box[3]+.01&&(long.length||near.has(Math.round(x*50)+','+Math.round(y*50)))).map(([x,y,max])=>{const m=T.project([x,y]);return{at:[x,y],d:m.d,x:m.x,max}}).filter(c=>c.x<40).sort((a,b)=>a.d-b.d)}
+ catch{r.cams='no'}
  if(route===r){push();$('camn')&&($('camn').textContent=camText(r))}}
-const camText=r=>(r.cams==='no'?'Autovelox: dati non disponibili ora':!r.cams?'Cerco gli autovelox…':r.cams.length?`Autovelox fissi segnalati: ${r.cams.length}`:'Nessun autovelox fisso segnalato')+(r.camPart&&r.cams!=='no'?' (dati incompleti)':'');
+const camText=r=>(r.cams==='no'?'Autovelox: dati non disponibili ora':!r.cams?'Cerco gli autovelox…':r.cams.length?`Autovelox fissi segnalati: ${r.cams.length}`:'Nessun autovelox fisso segnalato');
 
 /* Geometria del percorso */
 function toSeg(p,A,B){const kx=Math.cos(A[1]*Math.PI/180),vx=(B[0]-A[0])*kx,vy=B[1]-A[1],t=Math.max(0,Math.min(1,((p[0]-A[0])*kx*vx+(p[1]-A[1])*vy)/((vx*vx+vy*vy)||1))),q=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return{x:dist(p,q),t,q}}
