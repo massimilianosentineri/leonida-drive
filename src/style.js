@@ -8,13 +8,19 @@ const THEMES={
   sky:'#48a9e6',horizon:'#ffe7d2',haze:'#ffe7d2',glow:0},
  notte:{name:'notte',ground:'#2f1d50',block:'#36225b',school:'#44285f',park:'#22505a',parkInk:'#2f6a6c',wood:'#1c424f',sand:'#775180',sandInk:'#8f6694',water:'#133c70',waterInk:'#2d6fae',shore:'#3b7fae',
   road:'#c9607f',main:'#f08a6c',edge:'#4b2468',dash:'#ffe6a8',path:'#7a58a0',rail:'#6b4c86',b:['#4d3484','#6b3f9e','#9a4aa8','#d8569c'],light:'#c9a6ff',label:'#ffe9d8',halo:'#231140',roadText:'#2b1230',
-  sky:'#150b36',horizon:'#93407f',haze:'#5b2a73',glow:1}
+  sky:'#150b36',horizon:'#93407f',haze:'#5b2a73',glow:1},
+ // pack Leonida: una versione per scorrere la mappa e una, più spenta, per la guida
+ neonday:{name:'neonday',ground:'#cbc6d4',block:'#d1cbd8',school:'#d6cfd8',park:'#92c49d',parkInk:'#92c49d',wood:'#7fb58e',sand:'#f0cf94',sandInk:'#f0cf94',water:'#6fb4cd',waterInk:'#81bccf',shore:'#a9d6e6',road:'#e6dde2',main:'#eee4e2',edge:'#b9b2c6',dash:'#e3c987',path:'#ddd5dc',rail:'#a59fb6',b:['#aab6da', '#9ba9d2', '#8b9ac9', '#7989bc'],light:'#ffffff',label:'#23264a',halo:'#f5f1f6',roadText:'#33365a',roadHalo:'#f5eeee',sky:'#6fb4cd',horizon:'#dfe6ee',haze:'#d5d9e6',flat:1,glow:0,route:'#fe6abb',routeEdge:'#fbc4f2',alt:'#3fd0c4',altEdge:'#0f1730'},
+ neonnight:{name:'neonnight',ground:'#111631',block:'#141a38',school:'#1a2042',park:'#0c4d46',parkInk:'#0c4d46',wood:'#0a423f',sand:'#403a31',sandInk:'#403a31',water:'#3a3c78',waterInk:'#4b4e81',shore:'#5a5ea0',road:'#6d7390',main:'#8a8fa4',edge:'#0a0e22',dash:'#c2bb98',path:'#3e4566',rail:'#3a4166',b:['#3f5184', '#4b5e94', '#586ca0', '#667aae'],light:'#c9d2ff',label:'#eef0ff',halo:'#0b0f24',roadText:'#ffffff',roadHalo:'#2a2f4c',sky:'#0b0d1c',horizon:'#3a2f66',haze:'#2a2550',flat:1,glow:0,route:'#fe6abb',routeEdge:'#fbc4f2',alt:'#3fd0c4',altEdge:'#0f1730'},
+ neondayguida:{name:'neondayguida',ground:'#a5a8a7',block:'#a9abab',school:'#adaeae',park:'#9aa99d',parkInk:'#9aa99d',wood:'#8fa194',sand:'#c3b89f',sandInk:'#c3b89f',water:'#86aec4',waterInk:'#86aec4',shore:'#a5c4d3',road:'#c2bdc0',main:'#c9c4c7',edge:'#8d9294',dash:'#e8e3e4',path:'#b5b2b4',rail:'#8a8c92',b:['#93acd0', '#85a0c8', '#7792bd', '#6a84b0'],light:'#ffffff',label:'#20233d',halo:'#e9e7ea',roadText:'#2c2f4a',roadHalo:'#dedadd',sky:'#8fb0d2',horizon:'#d6d3da',haze:'#c9c6cf',flat:1,glow:0,route:'#fe6abb',routeEdge:'#fbc4f2',alt:'#3fd0c4',altEdge:'#0f1730'},
+ neonnightguida:{name:'neonnightguida',ground:'#0d0f1f',block:'#0f1224',school:'#12162b',park:'#0c1f27',parkInk:'#0c1f27',wood:'#0a1b22',sand:'#262331',sandInk:'#262331',water:'#2b2456',waterInk:'#2b2456',shore:'#3d3474',road:'#383a4d',main:'#44465b',edge:'#1a1d30',dash:'#74768a',path:'#2a2c3f',rail:'#25283d',b:['#23355e', '#2b3f6d', '#33497a', '#3c5489'],light:'#aebcff',label:'#e6e9ff',halo:'#0a0c1a',roadText:'#ffffff',roadHalo:'#1a1d30',sky:'#090b17',horizon:'#2c2050',haze:'#1d1838',flat:1,glow:0,route:'#fe6abb',routeEdge:'#fbc4f2',alt:'#3fd0c4',altEdge:'#0f1730'}
 };
 const NAME=['coalesce',['get','name:it'],['get','name']];
-const UI_FONT=['Kumbh Sans SemiBold','Kumbh Sans'],ZONE_FONT=['Sansita Swashed Bold','Sansita Swashed'];
+const UI_FONT=['Kumbh Sans SemiBold','Kumbh Sans'],ZONE_STD=['Sansita Swashed Bold','Sansita Swashed'],ZONE_NEON=['Barlow Condensed Bold','Barlow Condensed'];
 const zoom=(...s)=>['interpolate',['exponential',1.6],['zoom'],...s];
 
 function mapStyle(T,src,st){
+ const ZONE_FONT=T.flat?ZONE_NEON:ZONE_STD,RC=T.route||(T.glow?'#ff5c9c':'#e5287b'),RE=T.routeEdge||'#fff3e6';
  const L=[],cls=(...c)=>['match',['get','class'],c,true,false];
  const add=(id,type,layer,paint,o={})=>L.push({id,type,...(layer?{source:'map','source-layer':layer}:{}),paint,...o});
  const pat=n=>`p-${n}-${T.name}`;
@@ -25,14 +31,14 @@ function mapStyle(T,src,st){
  add('green','fill','landcover',{'fill-color':T.park},{filter:green});
  add('parkfill','fill','park',{'fill-color':T.park,'fill-opacity':zoom(8,.25,13,.5)},{filter:['!=',['get','class'],'protected_area']});
  add('field','fill','landuse',{'fill-color':T.park},{filter:cls('pitch','playground','cemetery','stadium','track','zoo','theme_park')});
- add('green-t','fill','landcover',{'fill-pattern':pat('erba'),'fill-opacity':.8},{filter:green,minzoom:13});
+ if(!T.flat)add('green-t','fill','landcover',{'fill-pattern':pat('erba'),'fill-opacity':.8},{filter:green,minzoom:13});
  add('wood','fill','landcover',{'fill-color':T.wood},{filter:cls('wood')});
- add('wood-t','fill','landcover',{'fill-pattern':pat('bosco'),'fill-opacity':.85},{filter:cls('wood'),minzoom:12});
+ if(!T.flat)add('wood-t','fill','landcover',{'fill-pattern':pat('bosco'),'fill-opacity':.85},{filter:cls('wood'),minzoom:12});
  add('sand','fill','landcover',{'fill-color':T.sand},{filter:cls('sand','rock')});
- add('sand-t','fill','landcover',{'fill-pattern':pat('sabbia')},{filter:cls('sand'),minzoom:13});
+ if(!T.flat)add('sand-t','fill','landcover',{'fill-pattern':pat('sabbia')},{filter:cls('sand'),minzoom:13});
  add('shore','line','water',{'line-color':T.shore,'line-width':zoom(11,1,15,7,18,26),'line-opacity':.85},{filter:['!=',['get','brunnel'],'tunnel'],layout:{'line-join':'round'}});
  add('water','fill','water',{'fill-color':T.water},{filter:['!=',['get','brunnel'],'tunnel']});
- add('water-t','fill','water',{'fill-pattern':pat('acqua'),'fill-opacity':zoom(11,0,13,.75)},{filter:['!=',['get','brunnel'],'tunnel'],minzoom:11});
+ if(!T.flat)add('water-t','fill','water',{'fill-pattern':pat('acqua'),'fill-opacity':zoom(11,0,13,.75)},{filter:['!=',['get','brunnel'],'tunnel'],minzoom:11});
  add('river','line','waterway',{'line-color':T.water,'line-width':zoom(9,.6,14,3,18,16)},{filter:['!=',['get','brunnel'],'tunnel'],layout:{'line-cap':'round','line-join':'round'}});
  add('pier','fill','transportation',{'fill-color':T.path},{filter:['all',['==',['geometry-type'],'Polygon'],cls('pier','path','bridge')]});
  add('runway','line','aeroway',{'line-color':T.main,'line-width':zoom(10,1,14,12,18,130)},{filter:['==',['geometry-type'],'LineString']});
@@ -60,10 +66,16 @@ function mapStyle(T,src,st){
  // percorso
  const rl={layout:{'line-cap':'round','line-join':'round'},source:'route'},al={...rl,source:'alt'};
  L.push({id:'acc',type:'fill',source:'acc',paint:{'fill-color':'#d92672','fill-opacity':.16,'fill-outline-color':'#d92672'}});
- add('alt-e','line',null,{'line-color':'#2f1840','line-width':zoom(10,6.5,16,14,19,44)},al);
- add('alt','line',null,{'line-color':'#d9b8d6','line-width':zoom(10,3.5,16,9,19,30)},al);
- add('route-e','line',null,{'line-color':'#fff3e6','line-width':zoom(10,8,16,17,19,52)},rl);
- add('route','line',null,{'line-color':T.glow?'#ff5c9c':'#e5287b','line-width':zoom(10,4.5,16,10.5,19,34)},rl);
+ add('alt-e','line',null,{'line-color':T.altEdge||'#2f1840','line-width':zoom(10,6.5,16,14,19,44)},al);
+ add('alt','line',null,{'line-color':T.alt||'#d9b8d6','line-width':zoom(10,3.5,16,9,19,30)},al);
+ add('route-e','line',null,{'line-color':RE,'line-width':zoom(10,8,16,17,19,52)},rl);
+ add('route','line',null,{'line-color':RC,'line-width':zoom(10,4.5,16,10.5,19,34)},rl);
+ // in guida: il tratto vicino alla freccia sfuma e quello già percorso sparisce
+ const fade=c=>['interpolate',['linear'],['line-progress'],0,c+'00',.25,c+'22',1,c],near=k=>({source:'near',filter:['==',['get','k'],k]});
+ add('near-e','line',null,{'line-color':RE,'line-width':zoom(10,8,16,17,19,52)},{...near('mid'),layout:rl.layout});
+ add('near-fe','line',null,{'line-gradient':fade(RE),'line-width':zoom(10,8,16,17,19,52)},near('fade'));
+ add('near','line',null,{'line-color':RC,'line-width':zoom(10,4.5,16,10.5,19,34)},{...near('mid'),layout:rl.layout});
+ add('near-f','line',null,{'line-gradient':fade(RC),'line-width':zoom(10,4.5,16,10.5,19,34)},near('fade'));
  add('jam','line',null,{'line-color':['match',['get','mag'],1,'#ffb02e',4,'#1c0d36','#9c1022'],'line-width':zoom(10,3,16,7,19,24)},{layout:{'line-cap':'butt','line-join':'round'},source:'jam'});
  // edifici 3D
  const h=['coalesce',['get','render_height'],6];
@@ -71,10 +83,10 @@ function mapStyle(T,src,st){
   'fill-extrusion-color':['interpolate',['linear'],['+',h,['*',2.2,['%',['round',h],4]]],4,T.b[0],16,T.b[1],45,T.b[2],110,T.b[3]],
   'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,15.2,h],
   'fill-extrusion-base':['interpolate',['linear'],['zoom'],14,0,15.2,['coalesce',['get','render_min_height'],0]],
-  'fill-extrusion-opacity':.94,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]});
+  'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]});
  // scritte
  const txt=(id,layer,filter,layout,paint,o={})=>add(id,'symbol',layer,{'text-color':T.label,'text-halo-color':T.halo,'text-halo-width':1.8,...paint},{filter,layout:{'text-font':UI_FONT,'text-field':NAME,...layout},...o});
- txt('road-n','transportation_name',cls(...main,...mid,'minor','service'),{'symbol-placement':'line','text-size':zoom(13,11,16,13,19,22),'text-rotation-alignment':'map','text-pitch-alignment':'viewport','symbol-spacing':320},{'text-color':T.roadText,'text-halo-color':T.main,'text-halo-width':1.6},{minzoom:14});
+ txt('road-n','transportation_name',cls(...main,...mid,'minor','service'),{'symbol-placement':'line','text-size':zoom(13,11,16,13,19,22),'text-rotation-alignment':'map','text-pitch-alignment':'viewport','symbol-spacing':320},{'text-color':T.roadText,'text-halo-color':T.roadHalo||T.main,'text-halo-width':1.6},{minzoom:14});
  txt('sea-n','water_name',['!=',['get','class'],'swimming_pool'],{'text-size':14,'text-max-width':7,'symbol-placement':'point'},{'text-color':T.shore,'text-halo-color':T.water,'text-halo-width':1.5},{minzoom:9});
  const icon=['concat','i-',CAT_EXPR];
  const iconSize=['interpolate',['linear'],['zoom'],13.5,.62*st.size/100,16,.86*st.size/100,18,1.12*st.size/100];
@@ -89,7 +101,7 @@ function mapStyle(T,src,st){
  txt('land-n','place',cls('country'),{'text-font':ZONE_FONT,'text-size':20,'text-max-width':7},{'text-halo-width':2.4},{maxzoom:6});
  const pin=(id,source)=>L.push({id,type:'symbol',source,...(source==='cams'?{minzoom:9.5}:{}),layout:{'icon-image':['get','icon'],'icon-size':['*',st.size/100,['get','k']],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':source!=='saved'}});
  pin('saved','saved');pin('cams','cams');pin('sel','sel');
- return{version:8,name:'Leonida Drive '+T.name,sources:{map:src,route:{type:'geojson',data:st.route},alt:{type:'geojson',data:st.alt},jam:{type:'geojson',data:st.jam},...(st.flow?{flow:{type:'raster',tiles:[st.flow],tileSize:512,maxzoom:20,attribution:'© TomTom'}}:{}),cams:{type:'geojson',data:st.cams},acc:{type:'geojson',data:st.acc},saved:{type:'geojson',data:st.saved},sel:{type:'geojson',data:st.sel}},layers:L,
+ return{version:8,name:'Leonida Drive '+T.name,sources:{map:src,route:{type:'geojson',data:st.route},alt:{type:'geojson',data:st.alt},near:{type:'geojson',lineMetrics:true,data:st.near},jam:{type:'geojson',data:st.jam},...(st.flow?{flow:{type:'raster',tiles:[st.flow],tileSize:512,maxzoom:20,attribution:'© TomTom'}}:{}),cams:{type:'geojson',data:st.cams},acc:{type:'geojson',data:st.acc},saved:{type:'geojson',data:st.saved},sel:{type:'geojson',data:st.sel}},layers:L,
   light:{anchor:'map',position:[1.4,235,48],color:T.light,intensity:T.glow?.3:.3},
   sky:{'sky-color':T.sky,'horizon-color':T.horizon,'fog-color':T.haze,'sky-horizon-blend':.85,'horizon-fog-blend':.6,'fog-ground-blend':.6,'atmosphere-blend':0}};
 }

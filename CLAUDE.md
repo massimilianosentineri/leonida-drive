@@ -4,6 +4,7 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 
 ## Struttura
 - `src/index.html`: struttura e CSS dell'interfaccia
+- `sw.js`, `voce-worker.js`: uso senza rete e voce neurale, file a parte
 - `src/style.js`: colori (`THEMES`), stile MapLibre e texture
 - `src/icons.js`: categorie dei luoghi e icone originali disegnate in codice
 - `src/app.js`: ricerca, percorsi, GPS, guida, voce, pagina delle icone
@@ -23,4 +24,7 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - La chiave TomTom sta solo in localStorage (`lido-tomtom`): mai nel repository
 - Il set di icone personale dell'utente non va mai nel repository: si carica dal telefono con "Importa set"
 - Voci neurali Piper (Paola, Riccardo): `voce-worker.js` le calcola sul telefono; modelli da Hugging Face, motore da jsDelivr, salvati nella cache `leonida-voce`. Riserva: la voce di sistema. `prova-voce.html` misura la velocità
-- Idee aperte: percorso alternativo automatico in caso di coda
+- Pack di colori: Leonida (`neon` nel codice, con versioni `...guida` usate solo durante la guida) e Miami (`classica`: giorno, tramonto, notte). Con Leonida, o con un set di icone importato, le icone sono tessere (`BOLD` e `drawTile` in `src/icons.js`)
+- `sw.js`: app e mappa senza rete. Se cambia la versione di MapLibre va aggiornata anche lì; per svuotare le copie, alza il numero in `APP`
+- `dati/`: script Python per `autovelox.json` (con senso di marcia, dove noto) e per i carburanti MIMIT. I prezzi si aggiornano ogni mattina da Actions e vanno solo nel ramo `dati`, che ha sempre un solo commit
+- Prestazioni: densità della mappa limitata a 2x, percorso disegnato a pezzi in guida (`paintRoute`), niente sfocature CSS sopra la mappa

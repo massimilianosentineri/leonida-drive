@@ -12,14 +12,15 @@
 <meta name="theme-color" content="#6a4fb0">
 <!--HEAD-->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@500;600;700&family=Sansita+Swashed:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@500;600;700&family=Sansita+Swashed:wght@700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 :root{--paper:#fff3e6;--ink:#2f1840;--soft:#745a80;--line:#2f1840;--field:#ffe3d3;--hot:#d92672;--hot-ink:#fff;--sea:#137f8f;
 --t:env(safe-area-inset-top,0px);--b:max(0px,calc(env(safe-area-inset-bottom,0px) - 14px));--l:max(14px,env(safe-area-inset-left,0px));--r:max(14px,env(safe-area-inset-right,0px))}
 :root[data-map=notte]{--paper:#2b1849;--ink:#ffeadb;--soft:#c5aed2;--line:#0f0720;--field:#432a69;--hot:#ff5c9c;--hot-ink:#2a0b22;--sea:#6fd6dc;color-scheme:dark}
+:root.neon{--paper:#20233d;--ink:#fff;--soft:#b9bddb;--line:#0c0e1e;--field:#32375c;--hot:#ff6abb;--hot-ink:#2a0b22;--sea:#3fd0c4;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:var(--h,100%);margin:0;overflow:hidden;background:#f2c4b3;overscroll-behavior:none}
+html,body{height:var(--h,100%);margin:0;overflow:hidden;background:var(--bg,#f2c4b3);overscroll-behavior:none}
 body{position:relative;color:var(--ink);font:500 16px/1.4 "Kumbh Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
@@ -90,6 +91,14 @@ ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:26px
 .stops{margin-top:10px}.stops .x{align-self:center}
 .inp{width:100%;height:48px;margin-top:12px;padding:0 14px;border-radius:16px;border:2px solid var(--soft);background:var(--field)}
 .vox{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 14px;border-radius:16px;background:var(--field);border:2.5px solid transparent}.vox[aria-pressed=true]{border-color:var(--hot)}.vox:disabled{opacity:.6}
+.neon .stick{border-radius:14px;border-width:1.5px}.neon #bar{border-radius:14px}.neon #chips button,.neon #side button,.neon .act,.neon .seg,.neon .seg button,.neon .tog,.neon .x,.neon #bar button{border-radius:10px}
+.neon h2,.neon #turn b,.neon #hud div b,.neon #chips button,.neon .act,.neon .alts b,.neon .fuel b{font-family:"Barlow Condensed","Kumbh Sans",sans-serif;text-transform:uppercase;letter-spacing:.02em}.neon #chips button{font-size:18px}.neon .act{font-size:18px}.neon .pick h2{font-size:25px}
+.neon #turn{background:var(--paper);color:#fff;border-color:var(--line)}.neon #turn b{font-size:33px}.neon .lanes .on{background:#fff;color:#20233d}.neon #zone{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;transform:none;color:#fff;-webkit-text-stroke-color:#0c0e1e}.neon #studio h2{font-family:"Barlow Condensed",sans-serif}
+:root[data-map=neonnight] .maplibregl-ctrl-attrib a,:root[data-map=neonnight] .maplibregl-ctrl-attrib-inner{color:#eef0ff!important;text-shadow:0 0 3px #0b0f24,0 0 3px #0b0f24}
+#frame,.dot{display:none;position:absolute;pointer-events:none}.neon.guida #frame{display:block;inset:3px;border:3px solid #fe6abb;border-radius:46px;box-shadow:0 0 14px #fe6abb99,inset 0 0 14px #fe6abb66}
+.neon.guida .dot{display:grid;place-items:center;left:-15px;top:-15px;width:30px;height:30px;border-radius:15px;border:3px solid #0c0e1e;background:#fe6abb;transition:transform .25s linear;font:700 15px "Barlow Condensed",sans-serif;color:#fff}.neon.guida #dotN{background:#0c0e1e}
+.duo{display:flex;align-items:center}.duo>:first-child{flex:1}#hits .mini{width:auto;min-height:44px;font-size:14px;font-weight:600;color:var(--soft);padding:0 12px}
+.fuel{margin-top:8px}.fuel button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;min-height:54px;padding:7px 4px;border-top:1.5px solid var(--field)}.fuel b{font-size:20px;flex:none;font-variant-numeric:tabular-nums}
 #toast{position:absolute;left:50%;top:calc(var(--t) + 132px);transform:translateX(-50%);padding:10px 18px;border-radius:22px;font-weight:600;max-width:calc(100% - 32px);width:max-content;text-align:center;z-index:9}
 
 #studio{position:absolute;left:0;right:0;bottom:0;height:66%;border-radius:28px 28px 0 0;border-width:2.5px 0 0;display:flex;flex-direction:column;z-index:5}
@@ -101,7 +110,7 @@ ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:26px
 #grid button.mine{border-color:var(--hot)}
 #grid button.over{background:var(--hot)}
 #edit .stage{display:flex;align-items:center;justify-content:center;gap:22px;border-radius:20px;height:158px;background-size:cover}
-.seg{display:flex;background:var(--field);border-radius:24px;padding:4px;margin-top:14px}
+.seg{display:flex;background:var(--field);border-radius:24px;padding:4px;margin-top:14px}.fld+.seg{margin-top:6px}
 .seg button{flex:1;min-height:42px;border-radius:21px;font-weight:600;padding:0 8px}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .fld{margin-top:16px;display:block;font-weight:600}
@@ -136,12 +145,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--hot);display:block}
 </div>
 
 <div id="side">
-  <button id="theme" class="stick" aria-label="Cambia luce della mappa"></button>
+  <button id="theme" class="stick" aria-label="Impostazioni"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.700"/><circle cx="10" cy="17" r="2.700"/></svg></button>
   <button id="traffic" class="stick" aria-label="Traffico" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9 2h6a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm3 2.700a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 5.300a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 5.300a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
   <button id="tilt" class="stick" aria-label="Vista inclinata" aria-pressed="false">3D</button>
   <button id="locate" class="stick" aria-label="Vai alla mia posizione"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7.5 19L12 16.8 4.500 21z"/></svg></button>
 </div>
 
+<div id="frame"></div><div id="dotN" class="dot" aria-hidden="true">N</div><div id="dotD" class="dot" aria-hidden="true"></div>
 <div id="turn" class="stick" hidden></div>
 <div id="lim" role="img" aria-label="Limite di velocità" hidden></div>
 <section id="sheet" class="stick sheet" hidden></section>

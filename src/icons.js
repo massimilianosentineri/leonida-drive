@@ -39,6 +39,8 @@ const CATS=[
 ['culto','Luoghi di culto',C.civico,8,[['f','M12 2.500c3.700 2.700 7 5 7 9.500v9H5v-9c0-4.500 3.300-6.800 7-9.500z'],['x','M9.500 21v-5a2.500 2.500 0 0 1 5 0v5z']],['place_of_worship'],[]],
 ['acqua','Fontanelle e bagni',C.mare,11,[['f','M12 2.500c3.500 4.600 6.500 7.800 6.500 12a6.500 6.500 0 0 1-13 0c0-4.200 3-7.400 6.500-12z'],['z','M9 15a3.200 3.200 0 0 0 3 3.200',1.700]],['toilets','drinking_water'],[]],
 ['tu','La tua freccia','#d92672',0,[['f','M12 2.500l8 18.500-8-4.300L4 21z']],[],[]],
+['casa','Casa','#2b9270',0,[['f','M12 3l9.500 8.500h-2.700V20.500H5.200v-9H2.500z'],['x','M10 20.500v-6h4v6z']],[],[]],
+['lavoro','Lavoro','#2f7fd0',0,[['f','M3 8h18v12H3z'],['s','M8.500 7.500V5h7v2.500',2],['z','M3.500 13.500h17',1.500]],[],[]],
 ['arrivo','Destinazione','#d92672',0,[['f','M5.500 3h2.300v18.500H5.500z'],['f','M8.500 4l12 4.700-12 4.800z']],[],[]],
 ['autovelox','Autovelox fissi','#d5324a',0,[['f','M3.500 4h14a1.500 1.500 0 0 1 1.500 1.500v7a1.500 1.500 0 0 1-1.500 1.500h-14z'],['f','M8.500 14h4v7.500h-4z'],['x',circ(12.800,9,3.200)],['f',circ(12.800,9,1.400)],['s','M21.300 6.500v5',1.900]],[],[]],
 ['salvati','Posti salvati','#e0821f',0,[['f','M12 2.800l2.800 6 6.600.8-4.900 4.500 1.300 6.500-5.800-3.300-5.800 3.300 1.300-6.500-4.900-4.500 6.600-.8z']],[],[]]
@@ -54,14 +56,34 @@ const GROUPS=[['Mangiare','ristoranti',['ristoranti','fast','gelato','caffe','fo
 const IW=96,IH=112; // misura fissa di ogni icona, a densità 3x
 function glyph(g,art,color,ink){for(const[t,d,w]of art){const p=new Path2D(d),col=t==='x'||t==='z'?color:ink;if(t==='s'||t==='z'){g.strokeStyle=col;g.lineWidth=w||2;g.lineCap=g.lineJoin='round';g.stroke(p)}else{g.fillStyle=col;g.fill(p)}}}
 function contain(g,img,x,y,w,h){const iw=img.naturalWidth||img.width||1,ih=img.naturalHeight||img.height||1,k=Math.min(w/iw,h/ih);g.drawImage(img,x-iw*k/2,y-ih*k/2,iw*k,ih*k)}
+let NEON=false,TILES=false; // tessere chiare con simbolo nero: con il pack Leonida o insieme a un set di icone importato
+const TILE={[C.cibo]:'#d7e4f8',[C.bere]:'#d7e4f8',[C.spesa]:'#d7e4f8',[C.negozi]:'#ffd9d6',[C.auto]:'#d7e4f8',[C.salute]:'#c9a6f7',[C.cultura]:'#ffffff',[C.verde]:'#b8e8b9',[C.mare]:'#9fb6f7',[C.notte]:'#9fb6f7',[C.civico]:'#7edb80','#d92672':'#ff6abb'};
+// disegni più pieni per le tessere: colore, forma (q quadrata, o ottagono, c cerchio), simbolo
+const BOLD={
+autovelox:['#ffd35f','o',[['f','M3.500 4.500h11.500a1.800 1.800 0 0 1 1.800 1.800v6.400a1.800 1.800 0 0 1-1.800 1.800H3.500z'],['x',circ(11.300,9.500,3.300)],['f',circ(11.300,9.500,1.700)],['f','M6 14h3.400v7H6z'],['f','M3.500 19.500h8.400V22H3.500z'],['s','M19.300 6.800a4.600 4.600 0 0 1 0 5.400M21.700 4.600a8 8 0 0 1 0 9.800',1.700]]],
+caffe:['#d7e4f8','q',[['f','M3.500 8.800h13.300v5.400a5 5 0 0 1-5 5H8.500a5 5 0 0 1-5-5z'],['s','M17 10.700h1.300a2.500 2.500 0 0 1 0 5h-1.900',2.300],['s','M8 2.600c1.700 1.500-.7 2.500.2 4.100M12.300 2.600c1.700 1.500-.7 2.500.2 4.100',1.900],['f','M2.500 20.300h15.500v2.200H2.500z']]],
+forno:['#d7e4f8','q',[['f','M4.200 12.200A4.600 4.600 0 0 1 6.600 3.800h10.800a4.600 4.600 0 0 1 2.400 8.400v6.600a2 2 0 0 1-2 2H6.200a2 2 0 0 1-2-2z'],['z','M8 8.500l2.300 3.600M12.200 8.500l2.300 3.600M8 14l2.300 3.600M12.200 14l2.300 3.600',1.700]]],
+ospedale:['#c9a6f7','c',[['f','M9.100 3.800h5.800v5.300h5.300v5.800h-5.300v5.300H9.100v-5.300H3.800V9.100h5.300z']]],
+polizia:['#9fb6f7','q',[['f','M12 1.800c2.300 1.600 5 2.300 8.500 2.300v7.200c0 5.300-3.600 8.800-8.500 11-4.900-2.200-8.500-5.700-8.500-11V4.100c3.500 0 6.200-.7 8.500-2.300z'],['x','M12 6l1.700 3.600 4 .5-2.900 2.700.8 3.900-3.600-2-3.600 2 .8-3.900-2.900-2.700 4-.5z']]],
+pompieri:['#ffd9d6','q',[['f','M12.300 1.500c.9 4 7 6 7 12.600a7.300 7.300 0 0 1-14.600 0c0-3 1.500-4.900 3-6.500.2 2 1 3 2.100 3.300C9.600 7.500 10.200 4 12.300 1.500z'],['x','M12.200 12.300c.6 1.900 2.900 2.600 2.900 5a3 3 0 0 1-6 0c0-2.200 2.400-2.900 3.100-5z']]],
+posta:['#b8e8b9','q',[['f','M4 5h16a2 2 0 0 1 2 2v10.500a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'],['z','M3.800 7.500L12 13.700l8.200-6.200M4 17.300l4.800-4.500M20 17.300l-4.800-4.500',1.700]]],
+musei:['#9fb6f7','q',[['s','M8 6.500L12 2.300l4 4.200',1.800],['f','M2.500 6h19v15.500h-19z'],['x','M5 8.500h14V19H5z'],['f','M5 19l4.800-6.800 3.200 4.200 2-2.300L19 19z'],['f',circ(15.600,11.300,1.500)]]],
+municipio:['#ffffff','q',[['f','M12 5l10 5.200v1.900H2V10.200z'],['s','M12 5V1.700h4',1.600],['f','M4 13.200h3v5H4zM8.300 13.200h2.900v5H8.300zM12.800 13.200h2.900v5h-2.900zM17 13.200h3v5h-3z'],['f','M2 19.300h20v2.500H2z']]],
+culto:['#c9a6f7','c',[['s','M12 1.700v5.500M9.900 3.700h4.200',1.700],['f','M12 6l4.300 4v3l5 2.700v6H2.700v-6l5-2.700v-3z'],['x','M10 21.700v-3.500a2 2 0 0 1 4 0v3.500z'],['x',circ(12,12.300,1.300)]]]};
+function tilePath(g,sh,m){const x=6.500+m,y=14.500+m,w=83-2*m;g.beginPath();if(sh==='c')g.arc(48,56,w/2,0,7);else if(sh==='o'){const k=24-m*.6;g.moveTo(x+k,y);g.lineTo(x+w-k,y);g.lineTo(x+w,y+k);g.lineTo(x+w,y+w-k);g.lineTo(x+w-k,y+w);g.lineTo(x+k,y+w);g.lineTo(x,y+w-k);g.lineTo(x,y+k);g.closePath()}else g.roundRect(x,y,w,w,20-m)}
+function drawTile(g,cat,o,k){const[bc,sh,art]=BOLD[cat.id]||[cat.id==='salvati'?'#ffd35f':cat.id==='casa'?'#27e6cf':TILE[cat.color]||'#ffffff','q',cat.art],fill=o.color||bc;
+ g.fillStyle='#000';tilePath(g,sh,0);g.fill();g.fillStyle=fill;tilePath(g,sh,4.300);g.fill();
+ g.save();tilePath(g,sh,4.300);g.clip();if(o.img)contain(g,o.img,48,56,54*k,54*k);else{const z=(sh==='q'?2.350:2.150)*k;g.translate(48,56);g.scale(z,z);g.translate(-12,-12);glyph(g,art,fill,'#000')}g.restore()}
 function drawIcon(cat,o={},scale=1){
  const c=document.createElement('canvas');c.width=IW*scale;c.height=IH*scale;const g=c.getContext('2d',{willReadFrequently:true});g.scale(scale,scale);g.imageSmoothingQuality='high';
  const k=(o.size||100)/100,color=o.color||cat.color,cx=48,cy=46;
  if(cat.id==='tu'){ // freccia del giocatore, piatta sulla strada
   if(o.img&&o.mode==='solo'){contain(g,o.img,48,56,88*k,88*k);return c}
   g.translate(48,56);if(o.img){g.fillStyle='#2f1840';g.beginPath();g.arc(0,0,44,0,7);g.fill();g.fillStyle=color;g.beginPath();g.arc(0,0,38,0,7);g.fill();contain(g,o.img,0,0,52*k,52*k);return c}
+  if(NEON&&!o.color){g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(0,0,43,0,7);g.fill();g.fillStyle='#15161f';g.beginPath();g.arc(0,0,39,0,7);g.fill();g.fillStyle='#fff';g.fill(new Path2D('M0 -25L19 20L0 10L-19 20z'));return c}
   const p=new Path2D('M0 -46L36 42L0 24L-36 42z');g.lineJoin='round';g.strokeStyle='#2f1840';g.lineWidth=15;g.stroke(p);g.strokeStyle='#fff3e6';g.lineWidth=7;g.stroke(p);g.fillStyle=color;g.fill(p);g.fillStyle='rgba(47,24,64,.24)';g.fill(new Path2D('M0 -46L36 42L0 24z'));return c}
  if(o.img&&o.mode==='solo'){contain(g,o.img,48,56,92*Math.min(k,1),108*Math.min(k,1));return c}
+ if(NEON||TILES){drawTile(g,cat,o,k);return c}
  g.fillStyle='#2f1840';g.beginPath();g.moveTo(27,80);g.lineTo(48,111);g.lineTo(69,80);g.fill();g.beginPath();g.arc(cx,cy,45,0,7);g.fill();
  g.fillStyle='#fff3e6';g.beginPath();g.arc(cx,cy,40.5,0,7);g.fill();
  g.save();g.beginPath();g.arc(cx,cy,35.500,0,7);g.clip();g.fillStyle=color;g.fillRect(0,0,IW,IH);g.fillStyle='rgba(255,243,230,.2)';g.beginPath();g.arc(30,20,40,0,7);g.fill();
