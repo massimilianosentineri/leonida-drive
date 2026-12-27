@@ -14,7 +14,7 @@ Consigli per la guida
 
 Servizi gratuiti usati, senza chiavi
 - Mappa: OpenFreeMap (dati OpenStreetMap)
-- Ricerca: Photon di komoot
+- Ricerca: Photon di komoot e Nominatim di OpenStreetMap
 - Percorsi: Valhalla di FOSSGIS, con OSRM di FOSSGIS come riserva
 - Autovelox: OpenStreetMap tramite overpass.private.coffee
 Ricevono solo quello che serve: il testo cercato, partenza e arrivo, la linea del percorso.

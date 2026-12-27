@@ -75,15 +75,22 @@ let comp=false;function compass(){if(comp)return;comp=true;const f=e=>{const h=e
 
 /* ---------- Ricerca ---------- */
 let qT,qN=0;
-async function search(q){
+async function search(q,full){
  const n=++qN,c=map.getCenter().toArray();let r=[];
  if(DEMO){const k=q.toLocaleLowerCase('it').normalize('NFD').replace(/\p{M}/gu,'');const hit=s=>s.toLocaleLowerCase('it').normalize('NFD').replace(/\p{M}/gu,'').includes(k);
   r=demo.places.filter(p=>hit(p[0])||hit(CAT[catOf(p[1],p[2])]?.name||'')).map(p=>({name:p[0],cat:catOf(p[1],p[2]),at:[p[3],p[4]]}));
   demo.graph.names.forEach((s,i)=>{if(s&&hit(s)){const e=demo.graph.edges.find(e=>e[4]===i);if(e){const m=Math.floor(e[6].length/4)*2;r.push({name:s,cat:'',sub:'Strada',at:[e[6][m],e[6][m+1]]})}}});
   r.sort((a,b)=>dist(c,a.at)-dist(c,b.at));r=r.slice(0,12)}
- else try{const j=await(await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lon=${c[0].toFixed(3)}&lat=${c[1].toFixed(3)}&zoom=14&limit=10`)).json();
-  r=j.features.map(({properties:p,geometry:g})=>({name:p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||p.city||'Senza nome',cat:catOf(p.osm_value,p.osm_value),sub:[p.name&&[p.street,p.housenumber].filter(Boolean).join(' '),p.city||p.county,p.countrycode!=='IT'&&p.country].filter(Boolean).join(', '),at:g.coordinates}))}
- catch{if(n===qN){$('hits').replaceChildren(el('p',{textContent:'La ricerca non risponde. Controlla la connessione e riprova.'}));$('hits').hidden=false}return}
+ else{const near=`&lon=${c[0].toFixed(3)}&lat=${c[1].toFixed(3)}&zoom=12&location_bias_scale=0.1`,num=q.match(/\b\d{1,4}[a-z]?\b/i)?.[0],isStreet=/^(via|viale|v\.|piazza|piazzale|p\.zza|corso|largo|vicolo|strada|contrada|localit|lungo|salita|calle)/i.test(q);
+  const ph=(t,x)=>ask(`https://photon.komoot.io/api/?q=${encodeURIComponent(t)}${near}&limit=8${x}`).then(j=>j.features.map(({properties:p,geometry:g})=>({name:p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||p.city||'Senza nome',cat:catOf(p.osm_value,p.osm_value),road:p.osm_key==='highway'&&!p.housenumber,
+   sub:[p.name&&[p.street,p.housenumber].filter(Boolean).join(' '),p.city||p.county,p.countrycode!=='IT'&&p.country].filter(Boolean).join(', '),at:g.coordinates})));
+  const no=()=>ask(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=it&q=${encodeURIComponent(q)}`).then(j=>j.map(x=>{const a=x.address||{},road=[a.road,a.house_number].filter(Boolean).join(' ');return{name:x.name||road||x.display_name.split(',')[0],cat:catOf(x.type,x.type),road:x.category==='highway',sub:[x.name&&x.name!==a.road?road:'',a.city||a.town||a.village||a.municipality||a.county,a.country_code!=='it'&&a.country].filter(Boolean).join(', '),at:[+x.lon,+x.lat]}}));
+  const got=await Promise.allSettled([ph(q,''),...(isStreet?[ph(num?q.replace(num,' ').replace(/\s+/g,' '):q,'&layer=street')]:[]),...(full?[no()]:[])]);
+  if(got.every(g=>g.status==='rejected')){if(n===qN){$('hits').replaceChildren(el('p',{textContent:'La ricerca non risponde. Controlla la connessione e riprova.'}));$('hits').hidden=false}return}
+  const flat=t=>t.toLocaleLowerCase('it').normalize('NFD').replace(/\p{M}/gu,''),words=flat(q).split(/[^a-z0-9]+/).filter(w=>w.length>1||/\d/.test(w)),seen=new Set;
+  const score=p=>{const t=' '+flat(p.name+' '+p.sub).replace(/[^a-z0-9]+/g,' ')+' ';return words.reduce((a,w)=>a+(t.includes(' '+w+' ')?(/^\d/.test(w)?.6:1):t.includes(' '+w)?.5:0),0)};
+  r=got.flatMap(g=>g.value||[]).map((p,k)=>({...p,s:score(p)-Math.min(.9,Math.log10(1+dist(c,p.at)/1000)*.3)-k*.01})).sort((a,b)=>b.s-a.s).filter(p=>{const k=flat(p.name+'|'+p.sub);return seen.has(k)?false:seen.add(k)}).slice(0,9);
+  if(num&&isStreet)r.forEach(p=>{if(p.road)p.sub+=`, civico ${num} non segnato sulla mappa`})}
  if(n!==qN)return;
  $('hits').replaceChildren(...(r.length?r.map(p=>{const b=el('button',{},badge(p.cat||'arrivo',34),el('span',{},el('b',{textContent:p.name}),el('small',{textContent:[p.sub||CAT[p.cat]?.name,fmtD(dist(me?.at||c,p.at))].filter(Boolean).join(', ')})));b.onclick=()=>{$('hits').hidden=true;$('q').blur();pick(p,true)};return b}):[el('p',{textContent:`Nessun risultato per “${q}”. Prova con un nome più corto.`})]));
  $('hits').hidden=false}
@@ -137,7 +144,7 @@ const VT={1:'d',2:'d',3:'d',4:'a',5:'a',6:'a',9:'slight right',10:'right',11:'sh
 function fromValhalla(t){const coords=t.legs.flatMap(l=>decode6(l.shape)),cum=[0];for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+dist(coords[i-1],coords[i]));
  return{coords,distance:t.summary.length*1000,duration:t.summary.time,toll:!!t.summary.has_toll,highway:!!t.summary.has_highway,ferry:!!t.summary.has_ferry,via:'Valhalla',
   steps:t.legs.flatMap(l=>l.maneuvers).filter(m=>m.type!==27).map(m=>{const k=VT[m.type];return{type:k==='d'?'depart':k==='a'?'arrive':k==='r'?'roundabout':'turn',mod:k&&k.length>1?k:'straight',exit:m.roundabout_exit_count,name:m.street_names?.[0]||'',text:m.instruction,voice:m.verbal_pre_transition_instruction,at:cum[Math.min(m.begin_shape_index,cum.length-1)]}})}}
-const ask=async(u,o={})=>{const c=new AbortController,t=setTimeout(()=>c.abort(),14000);try{const r=await fetch(u,{...o,signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
+const ask=async(u,o={},ms=14000)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{...o,signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
 async function getRoutes(a,b,heading){
  if(DEMO)return[localRoute(a,b)];
  const co={};if(nav.mode==='auto'){if(nav.tolls)co.use_tolls=0;if(nav.highways)co.use_highways=0}if(nav.ferry)co.use_ferry=0;
@@ -150,14 +157,17 @@ async function getRoutes(a,b,heading){
   return[{coords:r.geometry.coordinates,distance:r.distance,duration:r.duration,via:'OSRM',spare:true,steps:r.legs.flatMap(l=>l.steps).map(s=>{const o={type:s.maneuver.type,mod:s.maneuver.modifier,exit:s.maneuver.exit,name:s.name,at};at+=s.distance;return o})}]}}
 
 /* Autovelox fissi segnati su OpenStreetMap lungo il percorso */
-function thin(c,tol){const keep=new Uint8Array(c.length);keep[0]=keep[c.length-1]=1;const st=[[0,c.length-1]];while(st.length){const[a,b]=st.pop();let m=0,k=0;for(let i=a+1;i<b;i++){const x=toSeg(c[i],c[a],c[b]).x;if(x>m){m=x;k=i}}if(m>tol){keep[k]=1;st.push([a,k],[k,b])}}return c.filter((_,i)=>keep[i])}
+const CELL=.5,camKey=p=>Math.floor(p[1]/CELL)+','+Math.floor(p[0]/CELL),nap=ms=>new Promise(r=>setTimeout(r,ms));
+let camBox=store.get('cams',{});
 async function loadCams(r){r.cams=null;if(DEMO||!nav.cams||nav.mode!=='auto')return;
- try{let l=thin(r.coords,12);if(l.length>900)l=thin(r.coords,40);const q=`[out:json][timeout:20];node(around:45,${l.map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join()})["highway"="speed_camera"];out;`;
-  const j=await ask('https://overpass.private.coffee/api/interpreter',{method:'POST',body:new URLSearchParams({data:q})}),T=track(r);
-  r.cams=(j.elements||[]).map(n=>{const at=[n.lon,n.lat],m=T.project(at);return{at,d:m.d,x:m.x,max:parseInt(n.tags?.maxspeed)||0}}).filter(c=>c.x<40).sort((a,b)=>a.d-b.d)}
- catch{r.cams='no'}
+ const cells=[...new Set(r.coords.map(camKey))],old=Date.now()-14*864e5,todo=cells.filter(k=>!(camBox[k]?.[0]>old));let ok=true;
+ for(let i=0;i<todo.length&&ok;i+=16){const part=todo.slice(i,i+16),q='[out:json][timeout:25];('+part.map(k=>{const[a,b]=k.split(',').map(v=>v*CELL);return`node["highway"="speed_camera"](${a},${b},${a+CELL},${b+CELL});`}).join('')+');out;';ok=false;
+  for(const wait of[0,2500,6000]){if(wait)await nap(wait);if(route!==r)return;try{const j=await ask('https://overpass.private.coffee/api/interpreter',{method:'POST',body:new URLSearchParams({data:q})},28000);if(!Array.isArray(j.elements)||j.remark)throw 0;
+   part.forEach(k=>camBox[k]=[Date.now(),[]]);j.elements.forEach(n=>camBox[camKey([n.lon,n.lat])]?.[1].push([n.lon,n.lat,parseInt(n.tags?.maxspeed)||0]));ok=true;break}catch{}}}
+ store.set('cams',camBox);const T=track(r),have=cells.filter(k=>camBox[k]);
+ r.cams=!ok&&!have.length?'no':have.flatMap(k=>camBox[k][1]).map(([x,y,max])=>{const m=T.project([x,y]);return{at:[x,y],d:m.d,x:m.x,max}}).filter(c=>c.x<40).sort((a,b)=>a.d-b.d);r.camPart=!ok;
  if(route===r){push();$('camn')&&($('camn').textContent=camText(r))}}
-const camText=r=>r.cams==='no'?'Autovelox: dati non disponibili ora':!r.cams?'Cerco gli autovelox…':r.cams.length?`Autovelox fissi segnalati: ${r.cams.length}`:'Nessun autovelox fisso segnalato';
+const camText=r=>(r.cams==='no'?'Autovelox: dati non disponibili ora':!r.cams?'Cerco gli autovelox…':r.cams.length?`Autovelox fissi segnalati: ${r.cams.length}`:'Nessun autovelox fisso segnalato')+(r.camPart&&r.cams!=='no'?' (dati incompleti)':'');
 
 /* Geometria del percorso */
 function toSeg(p,A,B){const kx=Math.cos(A[1]*Math.PI/180),vx=(B[0]-A[0])*kx,vy=B[1]-A[1],t=Math.max(0,Math.min(1,((p[0]-A[0])*kx*vx+(p[1]-A[1])*vy)/((vx*vx+vy*vy)||1))),q=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];return{x:dist(p,q),t,q}}
@@ -278,7 +288,7 @@ async function importSet(f){try{const j=JSON.parse(await f.text());if(!j.lido||t
 function wire(){
  $('q').onfocus=()=>{$('toast').hidden=true};
  $('q').oninput=()=>{const q=$('q').value.trim();$('clear').hidden=!q;clearTimeout(qT);if(q.length<2){qN++;$('hits').hidden=true;return}qT=setTimeout(()=>search(q),DEMO?120:420)};
- $('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(qT);if($('q').value.trim())search($('q').value.trim())}if(e.key==='Escape')$('clear').click()};
+ $('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(qT);if($('q').value.trim())search($('q').value.trim(),true)}if(e.key==='Escape')$('clear').click()};
  $('clear').onclick=()=>{$('q').value='';$('q').oninput()};
  $('icons').onclick=()=>openStudio($('studio').hidden);$('done').onclick=()=>openStudio(false);$('back').onclick=home;
  $('theme').onclick=()=>{const k=Object.keys(THEMES);theme=k[(k.indexOf(theme)+1)%k.length];store.set('theme',theme);skin();restyle()};
