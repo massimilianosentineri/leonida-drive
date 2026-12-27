@@ -319,6 +319,7 @@ async function start(back={}){
  map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-left');
  map.on('styleimagemissing',({id})=>{if(map.hasImage(id))return;if(id.startsWith('i-')&&CAT[id.slice(2)])map.addImage(id,mapImage(id.slice(2)),{pixelRatio:3});else if(id.startsWith('p-')){const[,k,t]=id.split('-');map.addImage(id,drawPattern(k,THEMES[t]),{pixelRatio:2})}else map.addImage(id,{width:1,height:1,data:new Uint8Array(4)})});
  let warned;map.on('error',e=>{console.warn(e.error?.message||e);if(!DEMO&&!warned&&/fetch|load|network/i.test(e.error?.message||'')){warned=1;toast('Mappa non raggiungibile: controlla la connessione',5000)}});
+ for(const n of['style.load','load'])map.on(n,push); // ciò che è arrivato mentre la mappa si caricava
  wire();chips();haze();
  map.once('load',()=>{showZone();if(DEMO){setMe([7.42085,43.73475],-38);if(!back.view)toast('Prova su Monaco: tocca un’icona, poi “Portami qui”',5000)}else locate(!back.view)});
  if(back.q){$('q').value=back.q;$('q').oninput()}
