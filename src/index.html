@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Leonida Drive</title>
+<meta name="claude:search" content="Mappa 3D a schermo intero in stile videogioco, con colori da tramonto sul mare, strade viola ed edifici rosa. Si cercano posti, si filtrano per categoria, si calcola un percorso e lo si segue come in un navigatore, con voce, ricalcolo e camera dietro la freccia. Una pagina dedicata permette di sostituire ogni icona con un file locale.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Leonida">
+<meta name="theme-color" content="#6a4fb0">
+<!--HEAD-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@500;600;700&family=Sansita+Swashed:wght@700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{--paper:#fff3e6;--ink:#2f1840;--soft:#745a80;--line:#2f1840;--field:#ffe3d3;--hot:#d92672;--hot-ink:#fff;--sea:#137f8f;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(14px,env(safe-area-inset-left,0px));--r:max(14px,env(safe-area-inset-right,0px))}
+:root[data-map=notte]{--paper:#2b1849;--ink:#ffeadb;--soft:#c5aed2;--line:#0f0720;--field:#432a69;--hot:#ff5c9c;--hot-ink:#2a0b22;--sea:#6fd6dc;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#f2c4b3;overscroll-behavior:none}
+body{color:var(--ink);font:500 16px/1.4 "Kumbh Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+h2,h3,p{margin:0}
+#map{position:absolute;inset:0}
+#haze{position:absolute;inset:0 0 auto;height:32%;pointer-events:none;opacity:0}
+
+.stick{background:var(--paper);border:2.5px solid var(--line);border-radius:18px}
+#top{position:absolute;top:calc(var(--t) + 12px);left:var(--l);right:var(--r);max-width:460px;pointer-events:none}
+#top>*{pointer-events:auto}
+#bar{display:flex;align-items:center;height:52px;padding:0 5px 0 14px;gap:10px;border-radius:26px}
+#bar svg{flex:none}
+#q{flex:1;border:0;background:none;outline:0;font-size:17px;height:100%}
+#q::placeholder{color:var(--soft);opacity:1}
+#q::-webkit-search-cancel-button{display:none}
+#bar button{width:44px;height:42px;border-radius:21px;display:grid;place-items:center;flex:none}
+#icons{background:var(--field)}
+#hits{margin-top:8px;max-height:min(52vh,420px);overflow:auto;padding:6px}
+#hits button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:12px;min-height:52px}
+#hits button:hover,#hits button:focus-visible{background:var(--field)}
+#hits canvas,.pick canvas{flex:none}
+#hits p{padding:12px;color:var(--soft)}
+small{font-size:14px;color:var(--soft);display:block}
+b{font-weight:700}
+#chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px calc(var(--r)*-1) 0 calc(var(--l)*-1);padding:0 var(--r) 4px var(--l)}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;height:44px;padding:0 14px 0 6px;border-radius:22px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px}
+#chips [aria-pressed=true]{background:var(--hot);color:var(--hot-ink)}
+
+#side{position:absolute;right:var(--r);bottom:calc(var(--b) + 40px);display:grid;gap:9px;transition:bottom .25s}
+#side button{width:50px;height:50px;border-radius:25px;display:grid;place-items:center;font-weight:700;font-size:15px}
+#side button[aria-pressed=true]{background:var(--hot);color:var(--hot-ink)}
+#zone{position:absolute;left:var(--l);bottom:calc(var(--b) + 44px);right:84px;font:700 clamp(38px,11vw,64px)/1 "Sansita Swashed",cursive;color:#fff3e6;
+-webkit-text-stroke:7px #2f1840;paint-order:stroke fill;pointer-events:none;opacity:0;transform:rotate(-3deg);transform-origin:0 100%;transition:opacity .5s,bottom .25s;overflow-wrap:anywhere}
+#zone.on{opacity:1}
+
+.sheet{position:absolute;left:var(--l);right:var(--r);bottom:calc(var(--b) + 34px);max-width:430px;padding:14px;border-radius:24px}
+#sheet{max-height:50%;overflow:auto;overscroll-behavior:contain}
+.togs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tog{min-height:42px;padding:0 14px;border-radius:21px;border:2px solid var(--soft);font-weight:600;font-size:15px}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.alts{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.alts button{flex:1 0 118px;text-align:left;padding:8px 12px;border-radius:16px;background:var(--field);border:2.5px solid transparent;font-size:14px;line-height:1.3}
+.alts b{display:block;font-size:18px}.alts [aria-pressed=true]{border-color:var(--hot)}
+.warn{margin-top:10px;font-weight:600}
+details{margin-top:12px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}summary::before{content:'';width:9px;height:9px;border:solid;border-width:0 3px 3px 0;transform:rotate(-45deg);margin:0 12px 0 4px;transition:transform .15s}details[open] summary::before{transform:rotate(45deg)}
+ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;padding:9px 0;align-items:center;border-top:1.5px solid var(--field)}
+#turn em{display:block;font-style:normal;font-weight:700;margin-top:6px;padding:4px 12px;border-radius:14px;background:var(--hot);color:var(--hot-ink);width:max-content;max-width:100%}
+.pick{display:flex;gap:12px;align-items:center}
+.pick>div{flex:1}
+.pick h2{font-size:20px;line-height:1.2;font-weight:700}
+.x{width:44px;height:44px;border-radius:22px;background:var(--field);display:grid;place-items:center;flex:none;align-self:flex-start}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.act{flex:1 1 auto;min-height:48px;padding:0 16px;border-radius:24px;background:var(--field);font-weight:700}
+.act.hot{background:var(--hot);color:var(--hot-ink)}
+.act:disabled{opacity:.5}
+#turn{position:absolute;top:calc(var(--t) + 12px);left:var(--l);right:var(--r);max-width:460px;display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:24px;background:var(--ink);color:var(--paper);border-color:var(--paper)}
+#turn svg{flex:none}
+#turn b{font-size:28px;line-height:1.05;display:block;font-variant-numeric:tabular-nums}
+#hud{display:flex;align-items:center;gap:16px}
+#hud div b{font-size:24px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+#toast{position:absolute;left:50%;top:calc(var(--t) + 132px);transform:translateX(-50%);padding:10px 18px;border-radius:22px;font-weight:600;max-width:calc(100% - 32px);width:max-content;text-align:center;z-index:9}
+
+#studio{position:absolute;left:0;right:0;bottom:0;height:66%;border-radius:28px 28px 0 0;border-width:2.5px 0 0;display:flex;flex-direction:column;z-index:5}
+#studio header{display:flex;align-items:center;gap:10px;padding:14px var(--r) 10px var(--l)}
+#studio h2{flex:1;font:700 27px/1.05 "Sansita Swashed",cursive}
+#studio .body{flex:1;overflow:auto;padding:0 var(--r) calc(var(--b) + 24px) var(--l);overscroll-behavior:contain}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:14px}
+#grid button{display:grid;justify-items:center;gap:2px;padding:10px 4px 8px;border-radius:16px;background:var(--field);font-size:13.5px;line-height:1.2;font-weight:600;align-content:start;border:2.5px solid transparent}
+#grid button.mine{border-color:var(--hot)}
+#grid button.over{background:var(--hot)}
+#edit .stage{display:flex;align-items:center;justify-content:center;gap:22px;border-radius:20px;height:158px;background-size:cover}
+.seg{display:flex;background:var(--field);border-radius:24px;padding:4px;margin-top:14px}
+.seg button{flex:1;min-height:42px;border-radius:21px;font-weight:600;padding:0 8px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.fld{margin-top:16px;display:block;font-weight:600}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sw button,.sw label{width:44px;height:44px;border-radius:22px;border:2.5px solid var(--line);position:relative;overflow:hidden}
+.sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--hot)}
+.sw label{background:conic-gradient(#ff5f6d,#f08a24,#2f9e77,#149bab,#5a63d8,#e0409a,#ff5f6d);cursor:pointer}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);display:block}
+.maplibregl-ctrl-bottom-left{bottom:var(--b);left:calc(var(--l) - 10px)}
+.maplibregl-ctrl-attrib{background:none!important;font:500 12px "Kumbh Sans",sans-serif}
+.maplibregl-ctrl-attrib a,.maplibregl-ctrl-attrib-inner{color:#2f1840!important;text-shadow:0 0 3px #ffe6d3,0 0 3px #ffe6d3}
+:root[data-map=notte] .maplibregl-ctrl-attrib a,:root[data-map=notte] .maplibregl-ctrl-attrib-inner{color:#ffeadb!important;text-shadow:0 0 3px #1c0d36,0 0 3px #1c0d36}
+@media(min-width:820px){#studio{left:16px;top:16px;bottom:34px;right:auto;width:430px;height:auto;border-radius:28px;border-width:2.5px}#zone{font-size:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Mappa"></div>
+<div id="haze"></div>
+<div id="zone" aria-live="polite"></div>
+
+<div id="top">
+  <div id="bar" class="stick">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <input id="q" type="search" placeholder="Cerca un posto" aria-label="Cerca un posto" autocomplete="off" enterkeyhint="search">
+    <button id="clear" aria-label="Cancella la ricerca" hidden><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <button id="icons" aria-label="Personalizza le icone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l5 5L9 20H4v-5z"/><path d="M11.5 7.5l5 5"/></svg></button>
+  </div>
+  <div id="hits" class="stick" hidden></div>
+  <div id="chips" role="group" aria-label="Filtra i posti"></div>
+</div>
+
+<div id="side">
+  <button id="theme" class="stick" aria-label="Cambia luce della mappa"></button>
+  <button id="tilt" class="stick" aria-label="Vista inclinata" aria-pressed="false">3D</button>
+  <button id="locate" class="stick" aria-label="Vai alla mia posizione"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7.5 19L12 16.8 4.500 21z"/></svg></button>
+</div>
+
+<div id="turn" class="stick" hidden></div>
+<section id="sheet" class="stick sheet" hidden></section>
+
+<section id="studio" class="stick" aria-label="Le tue icone" hidden>
+  <header><button id="back" class="x" aria-label="Torna a tutte le icone" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h2 id="stitle">Le tue icone</h2>
+  <button id="done" class="x" aria-label="Chiudi"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="body">
+    <div id="all">
+      <p>Tocca un’icona per cambiarla con un tuo file. Le modifiche si vedono subito sulla mappa e restano su questo dispositivo.</p>
+      <div id="grid"></div>
+      <label class="fld" for="gsize">Grandezza di tutte le icone</label>
+      <input id="gsize" type="range" min="60" max="160" step="5">
+      <div class="row"><button class="act" id="many">Carica più file</button><button class="act" id="save">Esporta set</button><button class="act" id="load">Importa set</button><button class="act" id="wipe">Ripristina tutte</button></div>
+      <small style="margin-top:12px">Con “Carica più file” ogni immagine va alla categoria con lo stesso nome, per esempio benzina.png o bar.svg.</small>
+    </div>
+    <div id="edit" hidden>
+      <div class="stage"><canvas id="big"></canvas><canvas id="mini"></canvas></div>
+      <div class="row"><button class="act hot" id="file">Scegli un file</button><button class="act" id="reset">Ripristina</button></div>
+      <div class="seg" id="mode" role="group" aria-label="Forma"><button data-m="pin">Nel gettone</button><button data-m="solo">Solo immagine</button></div>
+      <div id="colbox"><span class="fld" id="collab">Colore del gettone</span><div class="sw" id="sw"></div></div>
+      <label class="fld" for="isize">Grandezza dell’immagine</label>
+      <input id="isize" type="range" min="50" max="150" step="5">
+    </div>
+  </div>
+</section>
+<div id="toast" class="stick" role="status" hidden></div>
+<input id="f1" type="file" accept="image/*,.svg" hidden><input id="f2" type="file" accept="image/*,.svg" multiple hidden><input id="f3" type="file" accept=".json,application/json" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
