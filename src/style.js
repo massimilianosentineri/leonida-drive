@@ -85,7 +85,7 @@ function mapStyle(T,src,st){
  txt('zone-n','place',cls('suburb','neighbourhood','quarter','village','hamlet'),{'text-font':ZONE_FONT,'text-size':zoom(11,13,15,21,17,28),'text-max-width':7,'text-padding':14},{'text-halo-width':2.4},{minzoom:11,maxzoom:17});
  txt('city-n','place',cls('city','town'),{'text-font':ZONE_FONT,'text-size':['interpolate',['linear'],['zoom'],4,13,8,['match',['get','class'],'city',22,15],12,['match',['get','class'],'city',36,24]],'text-max-width':8,'symbol-sort-key':['coalesce',['get','rank'],20]},{'text-halo-width':2.6},{minzoom:4,maxzoom:13.5});
  txt('land-n','place',cls('country'),{'text-font':ZONE_FONT,'text-size':20,'text-max-width':7},{'text-halo-width':2.4},{maxzoom:6});
- const pin=(id,source)=>L.push({id,type:'symbol',source,layout:{'icon-image':['get','icon'],'icon-size':['*',st.size/100,['get','k']],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':source!=='saved'}});
+ const pin=(id,source)=>L.push({id,type:'symbol',source,...(source==='cams'?{minzoom:9.5}:{}),layout:{'icon-image':['get','icon'],'icon-size':['*',st.size/100,['get','k']],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':source!=='saved'}});
  pin('saved','saved');pin('cams','cams');pin('sel','sel');
  return{version:8,name:'Leonida Drive '+T.name,sources:{map:src,route:{type:'geojson',data:st.route},alt:{type:'geojson',data:st.alt},cams:{type:'geojson',data:st.cams},acc:{type:'geojson',data:st.acc},saved:{type:'geojson',data:st.saved},sel:{type:'geojson',data:st.sel}},layers:L,
   light:{anchor:'map',position:[1.4,235,48],color:T.light,intensity:T.glow?.3:.3},
