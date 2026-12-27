@@ -1,0 +1,20 @@
+LEONIDA DRIVE
+
+Come metterla online gratis
+1. Crea un repository pubblico su github.com, per esempio "leonida-drive".
+2. Carica tutti i file di questa cartella (Add file, Upload files).
+3. In Settings, Pages scegli il ramo "main" e salva.
+4. Dopo un paio di minuti la mappa è su https://TUO-NOME.github.io/leonida-drive/
+5. Su iPhone apri l'indirizzo con Safari, tocca Condividi, poi "Aggiungi alla schermata Home".
+
+Consigli per la guida
+- Tieni l'app aperta e lo schermo acceso: una web app non può seguirti in sottofondo.
+- In Impostazioni, Privacy e sicurezza, Localizzazione, Siti web di Safari attiva "Posizione esatta".
+- Gli autovelox sono quelli fissi segnati su OpenStreetMap: l'elenco non è completo. Rispetta sempre i limiti.
+
+Servizi gratuiti usati, senza chiavi
+- Mappa: OpenFreeMap (dati OpenStreetMap)
+- Ricerca: Photon di komoot
+- Percorsi: Valhalla di FOSSGIS, con OSRM di FOSSGIS come riserva
+- Autovelox: OpenStreetMap tramite overpass.private.coffee
+Ricevono solo quello che serve: il testo cercato, partenza e arrivo, la linea del percorso.
