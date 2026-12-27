@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Prova voce</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+body{margin:0;background:#f8d6bd;color:#2f1840;font:500 17px/1.45 system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 18px 40px}
+main{max-width:480px;margin:auto}h1{font-size:28px;margin:0 0 6px}p{margin:0 0 16px}
+button{display:block;width:100%;min-height:54px;margin:0 0 10px;padding:10px 16px;border:2.5px solid #2f1840;border-radius:18px;background:#fff3e6;color:inherit;font:inherit;font-weight:600;text-align:left}
+button:disabled{opacity:.45}.v{background:#d92672;color:#fff;text-align:center}#st{min-height:52px;font-weight:600}a{color:inherit}
+</style></head><body><main>
+<h1>Prova della voce</h1><p>Scegli una voce. Si scarica una volta sola, meglio con il Wi-Fi.</p>
+<button class="v" data-v="paola">Paola, più naturale (circa 90 MB)</button>
+<button class="v" data-v="riccardo">Riccardo, più leggera (circa 60 MB)</button>
+<p id="st" role="status"></p><div id="fr"></div>
+<button id="old">Confronta: la voce che c’è adesso</button>
+<p><a href="./">Torna alla mappa</a></p>
+</main><script>
+const F=['Tra 300 metri, svolta a destra in Via Rosmini','Alla rotonda, prendi la seconda uscita','Autovelox tra 400 metri, limite 70','Ho ricalcolato il percorso','Prendi l’uscita Rovereto Nord verso Lago di Garda','Sei arrivato a destinazione'];
+const $=i=>document.getElementById(i),st=t=>$('st').textContent=t,num=x=>x.toLocaleString('it-IT',{maximumFractionDigits:1});
+const w=new Worker('voce-worker.js');let ac,src,t0;
+const apri=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ac??=new(window.AudioContext||webkitAudioContext);ac.resume()};
+const tutti=x=>document.querySelectorAll('button:not(#old)').forEach(b=>b.disabled=x);
+F.forEach((t,i)=>{const b=document.createElement('button');b.className='f';b.textContent=t;b.disabled=true;b.onclick=()=>{apri();st('Preparo la frase…');tutti(true);w.postMessage({id:i,testo:t+'.'})};$('fr').append(b)});
+document.querySelectorAll('.v').forEach(b=>b.onclick=()=>{apri();tutti(true);st('Preparo la voce…');t0=Date.now();w.postMessage({voce:b.dataset.v})});
+$('old').onclick=()=>{const u=new SpeechSynthesisUtterance(F[0]);u.lang='it-IT';speechSynthesis.speak(u)};
+w.onerror=e=>{st('Errore: '+(e.message||'la voce non parte'));tutti(false)};
+w.onmessage=({data:d})=>{
+ if(d.tipo==='scarico')return st(d.n===d.tot?'Avvio la voce…':`Scarico: ${Math.round(d.n/1e6)}${d.tot?` di ${Math.round(d.tot/1e6)}`:''} MB`);
+ tutti(false);if(d.tipo==='errore')return st('Errore: '+d.testo);
+ if(d.tipo==='pronta')return st(`Voce pronta in ${num((Date.now()-t0)/1000)} secondi. Tocca una frase.`);
+ const b=ac.createBuffer(1,d.pcm.length,d.hz);b.copyToChannel(d.pcm,0);src?.stop();src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start();window.ultimo=d;
+ st(`Preparata in ${num(d.ms/1000)} s, dura ${num(b.duration)} s. ${d.ms<1500?'Veloce: va bene per guidare.':d.ms<3500?'Accettabile: gli avvisi andranno preparati in anticipo.':'Lenta su questo telefono.'}`)};
+</script></body></html>
