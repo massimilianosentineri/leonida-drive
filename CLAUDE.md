@@ -22,4 +22,5 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Le preferenze in localStorage usano il prefisso `lido-` (vecchio nome): non cambiarlo o si perdono le icone salvate
 - La chiave TomTom sta solo in localStorage (`lido-tomtom`): mai nel repository
 - Il set di icone personale dell'utente non va mai nel repository: si carica dal telefono con "Importa set"
-- Idee aperte: voce migliore, percorso alternativo automatico in caso di coda
+- Voci neurali Piper (Paola, Riccardo): `voce-worker.js` le calcola sul telefono; modelli da Hugging Face, motore da jsDelivr, salvati nella cache `leonida-voce`. Riserva: la voce di sistema. `prova-voce.html` misura la velocità
+- Idee aperte: percorso alternativo automatico in caso di coda
