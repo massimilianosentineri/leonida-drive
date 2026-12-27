@@ -56,6 +56,7 @@ function mapStyle(T,src,st){
  add('dash','line','transportation',{'line-color':T.dash,'line-width':zoom(15,.8,18,3.4,20,8),'line-dasharray':[5,5]},{filter:['all',line,cls(...main,...mid),['!',tun],['!=',['get','oneway'],1],['!=',['get','ramp'],1]],minzoom:15.3});
  add('rail','line','transportation',{'line-color':T.rail,'line-width':zoom(10,.8,15,3,18,9),'line-dasharray':[1.4,.7]},{filter:['all',cls('rail','transit'),['!',tun]],minzoom:10});
  add('border','line','boundary',{'line-color':T.label,'line-width':1.4,'line-opacity':.45,'line-dasharray':[4,3]},{filter:['all',['<=',['get','admin_level'],4],['!=',['get','maritime'],1]]});
+ if(st.flow)L.push({id:'flow',type:'raster',source:'flow',minzoom:6,paint:{'raster-opacity':.75}});
  // percorso
  const rl={layout:{'line-cap':'round','line-join':'round'},source:'route'},al={...rl,source:'alt'};
  L.push({id:'acc',type:'fill',source:'acc',paint:{'fill-color':'#d92672','fill-opacity':.16,'fill-outline-color':'#d92672'}});
@@ -63,6 +64,7 @@ function mapStyle(T,src,st){
  add('alt','line',null,{'line-color':'#d9b8d6','line-width':zoom(10,3.5,16,9,19,30)},al);
  add('route-e','line',null,{'line-color':'#fff3e6','line-width':zoom(10,8,16,17,19,52)},rl);
  add('route','line',null,{'line-color':T.glow?'#ff5c9c':'#e5287b','line-width':zoom(10,4.5,16,10.5,19,34)},rl);
+ add('jam','line',null,{'line-color':['match',['get','mag'],1,'#ffb02e',4,'#1c0d36','#9c1022'],'line-width':zoom(10,3,16,7,19,24)},{layout:{'line-cap':'butt','line-join':'round'},source:'jam'});
  // edifici 3D
  const h=['coalesce',['get','render_height'],6];
  add('b3','fill-extrusion','building',{
@@ -87,7 +89,7 @@ function mapStyle(T,src,st){
  txt('land-n','place',cls('country'),{'text-font':ZONE_FONT,'text-size':20,'text-max-width':7},{'text-halo-width':2.4},{maxzoom:6});
  const pin=(id,source)=>L.push({id,type:'symbol',source,...(source==='cams'?{minzoom:9.5}:{}),layout:{'icon-image':['get','icon'],'icon-size':['*',st.size/100,['get','k']],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':source!=='saved'}});
  pin('saved','saved');pin('cams','cams');pin('sel','sel');
- return{version:8,name:'Leonida Drive '+T.name,sources:{map:src,route:{type:'geojson',data:st.route},alt:{type:'geojson',data:st.alt},cams:{type:'geojson',data:st.cams},acc:{type:'geojson',data:st.acc},saved:{type:'geojson',data:st.saved},sel:{type:'geojson',data:st.sel}},layers:L,
+ return{version:8,name:'Leonida Drive '+T.name,sources:{map:src,route:{type:'geojson',data:st.route},alt:{type:'geojson',data:st.alt},jam:{type:'geojson',data:st.jam},...(st.flow?{flow:{type:'raster',tiles:[st.flow],tileSize:512,maxzoom:20,attribution:'© TomTom'}}:{}),cams:{type:'geojson',data:st.cams},acc:{type:'geojson',data:st.acc},saved:{type:'geojson',data:st.saved},sel:{type:'geojson',data:st.sel}},layers:L,
   light:{anchor:'map',position:[1.4,235,48],color:T.light,intensity:T.glow?.3:.3},
   sky:{'sky-color':T.sky,'horizon-color':T.horizon,'fog-color':T.haze,'sky-horizon-blend':.85,'horizon-fog-blend':.6,'fog-ground-blend':.6,'atmosphere-blend':0}};
 }

@@ -15,9 +15,11 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Pubblicazione: push su `main`, GitHub Pages si aggiorna in un paio di minuti
 
 ## Servizi (gratuiti, senza chiave, con limiti d'uso)
-- Mappa OpenFreeMap; ricerca Photon mentre si scrive e Nominatim solo premendo Invio (al massimo una richiesta al secondo); percorsi Valhalla FOSSGIS (riserva OSRM), al massimo una richiesta al secondo; autovelox dal file `autovelox.json` (solo Italia, da OpenStreetMap), che si rigenera a mano da Actions, "Aggiorna autovelox"
+- Mappa OpenFreeMap; ricerca Photon mentre si scrive e Nominatim solo premendo Invio (al massimo una richiesta al secondo); percorsi, corsie e limiti di velocità da Valhalla FOSSGIS (riserva OSRM, senza limiti), al massimo una richiesta al secondo; traffico TomTom facoltativo, con la chiave dell'utente; autovelox dal file `autovelox.json` (solo Italia, da OpenStreetMap), che si rigenera a mano da Actions, "Aggiorna autovelox"
 
 ## Note
 - La versione dentro Claude (dati di Monaco inclusi) si attiva solo con `<meta name="demo">`: qui non serve
 - Le preferenze in localStorage usano il prefisso `lido-` (vecchio nome): non cambiarlo o si perdono le icone salvate
-- Idee aperte: traffico con chiave TomTom salvata solo sul telefono, tappe intermedie, limiti di velocità, corsie
+- La chiave TomTom sta solo in localStorage (`lido-tomtom`): mai nel repository
+- Il set di icone personale dell'utente non va mai nel repository: si carica dal telefono con "Importa set"
+- Idee aperte: voce migliore, percorso alternativo automatico in caso di coda

@@ -11,10 +11,14 @@ Consigli per la guida
 - Tieni l'app aperta e lo schermo acceso: una web app non può seguirti in sottofondo.
 - In Impostazioni, Privacy e sicurezza, Localizzazione, Siti web di Safari attiva "Posizione esatta".
 - Gli autovelox sono quelli fissi segnati su OpenStreetMap: l'elenco non è completo. Rispetta sempre i limiti.
+- Anche i limiti di velocità e le corsie vengono da OpenStreetMap: dove mancano non appare nulla, e possono essere sbagliati. Vale sempre il cartello sulla strada.
+- Traffico: crea una chiave gratuita su developer.tomtom.com, poi incollala toccando il pulsante a semaforo. Resta solo sul tuo telefono.
+- Bussola: su iPhone, al primo tocco, consenti l'accesso a movimento e orientamento.
 
 Servizi gratuiti usati, senza chiavi
 - Mappa: OpenFreeMap (dati OpenStreetMap)
 - Ricerca: Photon di komoot e Nominatim di OpenStreetMap
-- Percorsi: Valhalla di FOSSGIS, con OSRM di FOSSGIS come riserva
+- Percorsi, corsie e limiti: Valhalla di FOSSGIS, con OSRM di FOSSGIS come riserva
 - Autovelox: elenco per l'Italia da OpenStreetMap, nel file autovelox.json. Per aggiornarlo: Actions, "Aggiorna autovelox", Run workflow
+- Traffico (facoltativo, con la tua chiave): TomTom
 Ricevono solo quello che serve: il testo cercato, partenza e arrivo, la linea del percorso.
