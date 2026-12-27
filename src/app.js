@@ -396,7 +396,18 @@ async function exportSet(){const data=JSON.stringify({lido:1,size:gsize,icons:cu
  try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename,data});return}}catch{return}
  if(DEMO)return toast('Il salvataggio non è disponibile in questa vista');
  const a=el('a',{href:URL.createObjectURL(new Blob([data],{type:'application/json'})),download:filename});document.body.append(a);a.click();a.remove()}
-async function importSet(f){try{const j=JSON.parse(await f.text());if(!j.lido||typeof j.icons!=='object')throw 0;const out={};
+/* Foglio unico con tutte le icone: riga e colonna di ogni categoria, su caselle di 96 px in un'immagine di 1380x1452 */
+const SHEET={ristoranti:[1,5],fast:[3,4],gelato:[2,13],bar:[1,0],locali:[0,10],spesa:[2,10],moda:[2,1],gioielli:[5,13],negozi:[2,2],capelli:[4,10],benzina:[4,7],officina:[6,9],parcheggio:[4,6],hotel:[8,11],banca:[0,9],farmacia:[2,3],scuola:[6,1],spettacoli:[8,5],parchi:[10,10],sport:[4,9],porto:[8,10],vista:[1,6],bus:[1,4],treno:[9,12],aeroporto:[0,3],acqua:[5,12],arrivo:[8,7],salvati:[7,13]};
+async function importSheet(f){const u=URL.createObjectURL(f);
+ try{const i=await loadImg(u),w=i.naturalWidth,h=i.naturalHeight,q=w/1380,s=96;if(w<600||Math.abs(w/h-1380/1452)>.012)return toast('Non riconosco questo foglio di icone. Per singole immagini usa “Carica più file”.',6000);
+  const c=document.createElement('canvas');c.width=c.height=s*2;const g=c.getContext('2d',{willReadFrequently:true}),o=document.createElement('canvas');o.width=o.height=128;const k=o.getContext('2d');k.imageSmoothingQuality='high';const out={};let clear=false;
+  for(const[id,[r,n]]of Object.entries(SHEET)){g.clearRect(0,0,s*2,s*2);g.drawImage(i,n*s*q,r*s*q,s*q,s*q,0,0,s*2,s*2);const d=g.getImageData(0,0,s*2,s*2).data;let a=s*2,b=s*2,x=-1,y=-1;
+   for(let p=3,t=0;p<d.length;p+=4,t++)if(d[p]>20){const X=t%(s*2),Y=t/(s*2)|0;if(X<a)a=X;if(X>x)x=X;if(Y<b)b=Y;if(Y>y)y=Y}else clear=true;
+   if(x<0)continue;const W=x-a+1,H=y-b+1,z=128/Math.max(W,H);k.clearRect(0,0,128,128);k.drawImage(c,a,b,W,H,64-W*z/2,64-H*z/2,W*z,H*z);out[id]={mode:'solo',size:90,src:o.toDataURL('image/png')}}
+  if(!clear)return toast('Questo foglio non ha lo sfondo trasparente: usa il file originale PNG o WebP, scelto da File',7000);
+  Object.assign(custom,out);await loadCustom();keep();CATS.forEach(c=>refreshIcon(c.id));restyle();grid();toast(`Icone cambiate: ${Object.keys(out).length}`)}
+ catch{toast('Non riesco a leggere questa immagine')}finally{URL.revokeObjectURL(u)}}
+async function importSet(f){if(!/json/i.test(f.type+f.name))return importSheet(f);try{const j=JSON.parse(await f.text());if(!j.lido||typeof j.icons!=='object')throw 0;const out={};
   for(const[id,o]of Object.entries(j.icons))if(CAT[id]&&o){const n={};if(/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(o.src))n.src=o.src;if(/^#[0-9a-f]{6}$/i.test(o.color))n.color=o.color;if(o.size>=50&&o.size<=150)n.size=+o.size;n.mode=o.mode==='solo'?'solo':'pin';out[id]=n}
   custom=out;imgs={};await loadCustom();keep();if(j.size>=60&&j.size<=160){gsize=+j.size;store.set('size',gsize);$('gsize').value=gsize}CATS.forEach(c=>refreshIcon(c.id));restyle();grid();toast('Set importato')}catch{toast('Questo file non è un set di icone esportato da questa app')}}
 
