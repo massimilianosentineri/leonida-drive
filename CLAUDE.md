@@ -32,5 +32,6 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - `hide` (`lido-hide`): categorie nascoste sulla mappa; i filtri in alto le mostrano comunque
 - Freccia a tre quarti dello schermo quando la mappa la segue: `arrowPad`, calcolato in `lift()`
 - Voce scelta: `startVoice` la riprende all'apertura; la scelta (`nav.voce`) non va mai azzerata se un avvio non riesce
+- Crediti: la "i" in basso a sinistra non va tolta, OpenMapTiles e OpenStreetMap chiedono il credito in un angolo della mappa; elenco completo in `creditPanel()`
 - Link: `readLink` legge Google Maps, Mappe, Waze, OSM e coordinate; si aprono da "Apri un link copiato", incollando nella ricerca o con `?link=`. I link corti non si possono risolvere dal browser
 - Orizzontale basso (`car()`, `leftPad`): formato da auto, pannelli a sinistra. CarPlay vero richiede un'app nativa con autorizzazione Apple per la navigazione: non fattibile come web app
