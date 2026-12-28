@@ -1,0 +1,25 @@
+name: Aggiorna stop e semafori
+# Si avvia a mano da Actions, "Aggiorna stop e semafori", "Run workflow"
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['.github/workflows/segnali.yml', 'dati/segnali.py']
+permissions:
+  contents: write
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && pip install -q osmium
+      - run: curl -fsSL --retry 3 -o italia.osm.pbf https://download.geofabrik.de/europe/italy-latest.osm.pbf
+      - run: osmium tags-filter italia.osm.pbf w/highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,living_street,motorway_link,trunk_link,primary_link,secondary_link,tertiary_link,service -o strade.osm.pbf
+      - run: rm -rf segnali && python3 dati/segnali.py strade.osm.pbf segnali && du -sh segnali && ls -S -l segnali | head -4
+      - run: test $(ls segnali | wc -l) -gt 80
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A segnali
+          git diff --cached --quiet || (git commit -m "Aggiorna stop e semafori" && git pull --rebase && git push)
