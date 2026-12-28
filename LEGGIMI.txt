@@ -12,7 +12,7 @@ Consigli per la guida
 - In Impostazioni, Privacy e sicurezza, Localizzazione, Siti web di Safari attiva "Posizione esatta".
 - Gli autovelox sono quelli fissi segnati su OpenStreetMap: l'elenco non è completo. Rispetta sempre i limiti.
 - Anche i limiti di velocità e le corsie vengono da OpenStreetMap: dove mancano non appare nulla, e possono essere sbagliati. Vale sempre il cartello sulla strada.
-- Traffico: crea una chiave gratuita su developer.tomtom.com, poi incollala in Impostazioni, Traffico. Resta solo sul tuo telefono.
+- Traffico: crea una chiave gratuita su developer.tomtom.com, poi incollala in Impostazioni, Traffico. Resta solo sul tuo telefono. La stessa chiave attiva gli avvisi di incidenti, lavori e strade chiuse lungo il percorso.
 - Impostazioni (rotella nella barra di ricerca): vista (distanza e inclinazione), colori e luce, voce, avvisi e bussola, traffico, icone, link da altre app.
 - Link di Google Maps, Mappe o Waze: copialo, tocca la barra di ricerca e poi "Apri un link copiato". In alternativa l'indirizzo dell'app con ?link= e il link in fondo.
 - Casa, Lavoro e recenti: tocca la barra di ricerca vuota. Restano solo sul telefono.

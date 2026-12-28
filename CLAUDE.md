@@ -35,6 +35,7 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Crediti: la "i" in basso a sinistra non va tolta, OpenMapTiles e OpenStreetMap chiedono il credito in un angolo della mappa; elenco completo in `creditPanel()`
 - ZTL: `ztl.json` (`[nome, orari, contorno]`, da `dati/ztl.py`); `getRoutes` rifà il percorso con `exclude_polygons` di Valhalla, tranne se si parte o si arriva dentro
 - Dettagli dei posti: `osmInfo` chiede a Nominatim (lookup) solo aprendo un posto; l'id OSM viene dalla mappa (id = osm*10 + 1 nodo, 2 via, 3 relazione)
+- Segnalazioni: `loadInc` legge TomTom Incident Details v5 lungo il percorso (riquadri fino a 2.500 km², in guida ogni 5 minuti); si attiva da sola con la chiave, `nav.inc` la spegne
 - Auto parcheggiata: `park` (`lido-park`); il ritorno a piedi usa `walkWas` per non cambiare il mezzo salvato
 - Link: `readLink` legge Google Maps, Mappe, Waze, OSM e coordinate; si aprono da "Apri un link copiato", incollando nella ricerca o con `?link=`. I link corti non si possono risolvere dal browser
 - Orizzontale basso (`car()`, `leftPad`): formato da auto, pannelli a sinistra. CarPlay vero richiede un'app nativa con autorizzazione Apple per la navigazione: non fattibile come web app
