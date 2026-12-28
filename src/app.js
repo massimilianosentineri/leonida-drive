@@ -407,7 +407,10 @@ const incNote=r=>{if(!r.inc||r.incBusy)return[el('small',{textContent:'Cerco inc
 /* Stop e semafori sul percorso, nel tuo senso di marcia: file per riquadri di mezzo grado in segnali/, da dati/segnali.py */
 const sigC=new Map,sigFile=k=>{if(!sigC.has(k))sigC.set(k,fetch(`segnali/${k}.json`).then(r=>r.ok?r.json():r.status===404?[]:Promise.reject()).then(l=>{const[x,y]=k.split('_').map(Number),o=[];for(let i=0;i<l.length;i+=3)o.push([x/2+l[i]/1e5,y/2+l[i+1]/1e5,Math.floor(l[i+2]/1000),l[i+2]%1000]);return o}).catch(()=>{sigC.delete(k);return[]}));return sigC.get(k)};
 async function loadSig(r){r.sig=[];if(DEMO||!nav.sig||nav.mode==='pedestrian')return;const T=track(r),ks=new Set;for(let d=0;;d=Math.min(T.tot,d+300)){const p=T.pos(d);ks.add(Math.floor(p[0]*2)+'_'+Math.floor(p[1]*2));if(d>=T.tot)break}
- const all=(await Promise.all([...ks].map(sigFile))).flat(),out=[];for(const{p,d}of along(T,list1(all),4)){if(p[3]!==999&&angle(p[3],brg(T.pos(d-14),T.pos(Math.max(2,d-1))))>55)continue;const l=out.findLast(o=>o.k===p[2]);if(l&&d-l.d<45)continue;out.push({at:[p[0],p[1]],k:p[2],d})} // un incrocio ha più semafori: ne basta uno
+ const all=(await Promise.all([...ks].map(sigFile))).flat(),out=[],box=new Map,hit=new Map,c=r.coords;
+ for(const p of all){const k=Math.floor(p[0]*3000)+','+Math.floor(p[1]*3000);box.has(k)?box.get(k).push(p):box.set(k,[p])} // caselle di circa 30 metri: veloce anche su percorsi lunghi
+ for(let i=1,at=0;i<c.length;i++){const l=dist(c[i-1],c[i]),n=Math.ceil(l/20)||1;for(let j=0;j<=n;j++){const x=Math.floor((c[i-1][0]+(c[i][0]-c[i-1][0])*j/n)*3000),y=Math.floor((c[i-1][1]+(c[i][1]-c[i-1][1])*j/n)*3000);for(let u=-1;u<2;u++)for(let w=-1;w<2;w++)for(const p of box.get((x+u)+','+(y+w))||[]){const m=toSeg(p,c[i-1],c[i]);if(m.x<4&&!(hit.get(p)?.x<=m.x))hit.set(p,{p,x:m.x,d:at+l*m.t})}}at+=l}
+ for(const{p,d}of[...hit.values()].sort((m,n)=>m.d-n.d)){if(p[3]!==999&&angle(p[3],brg(T.pos(d-14),T.pos(Math.max(2,d-1))))>55)continue;const l=out.findLast(o=>o.k===p[2]);if(l&&d-l.d<45)continue;out.push({at:[p[0],p[1]],k:p[2],d})} // un incrocio ha più semafori: ne basta uno
  r.sig=out;if(route===r)map.getSource('sig')?.setData(state().sig)}
 
 /* Autovelox fissi segnati su OpenStreetMap lungo il percorso */
@@ -609,7 +612,7 @@ function startDrive(sim){unlock();
 
 /* ---------- Nome della zona, come quando entri in un quartiere ---------- */
 let zone='',zT;
-function showZone(){if(drive||route||map.getZoom()<12.500||!$('studio').hidden)return;const c=map.getCenter().toArray();if(!DEMO&&dist(c,START.center)<30)return;let b=null,bd=map.getZoom()>14.500?1500:4000;
+function showZone(){if(drive||route||map.getZoom()<12.500||!$('studio').hidden)return;const c=map.getCenter().toArray();if(!DEMO&&dist(c,START.center)<4000&&!(me&&dist(c,me.at)<2e4))return;let b=null,bd=map.getZoom()>14.500?1500:4000;
  for(const f of map.querySourceFeatures('map',{sourceLayer:'place',filter:['in',['get','class'],['literal',['suburb','neighbourhood','quarter','village','town','city','hamlet']]]})){const d=dist(c,f.geometry.coordinates);if(d<bd){bd=d;b=f.properties['name:it']||f.properties.name}}
  if(!b||b===zone)return;zone=b;$('zone').textContent=b;$('zone').classList.add('on');clearTimeout(zT);zT=setTimeout(()=>$('zone').classList.remove('on'),3400)}
 
