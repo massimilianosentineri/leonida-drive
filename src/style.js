@@ -62,6 +62,8 @@ function mapStyle(T,src,st){
  add('dash','line','transportation',{'line-color':T.dash,'line-width':zoom(15,.8,18,3.4,20,8),'line-dasharray':[5,5]},{filter:['all',line,cls(...main,...mid),['!',tun],['!=',['get','oneway'],1],['!=',['get','ramp'],1]],minzoom:15.3});
  add('rail','line','transportation',{'line-color':T.rail,'line-width':zoom(10,.8,15,3,18,9),'line-dasharray':[1.4,.7]},{filter:['all',cls('rail','transit'),['!',tun]],minzoom:10});
  add('border','line','boundary',{'line-color':T.label,'line-width':1.4,'line-opacity':.45,'line-dasharray':[4,3]},{filter:['all',['<=',['get','admin_level'],4],['!=',['get','maritime'],1]]});
+ // sensi unici: freccette lungo la strada, solo da vicino
+ add('ow','symbol','transportation',{'icon-opacity':['interpolate',['linear'],['zoom'],15.8,0,16.3,.92]},{filter:['all',line,cls('minor','service','tertiary','secondary','primary','trunk'),['in',['get','oneway'],['literal',[1,-1]]],['!',tun]],minzoom:15.8,layout:{'symbol-placement':'line','symbol-spacing':110,'icon-image':'ow-'+T.label,'icon-size':['interpolate',['linear'],['zoom'],16,1,18,1.500,20,2.400],'icon-rotate':['match',['get','oneway'],-1,180,0],'icon-rotation-alignment':'map','icon-pitch-alignment':'map','icon-keep-upright':false,'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-padding':0}});
  if(st.flow)L.push({id:'flow',type:'raster',source:'flow',minzoom:6,paint:{'raster-opacity':.75}});
  // percorso
  const rl={layout:{'line-cap':'round','line-join':'round'},source:'route'},al={...rl,source:'alt'};
@@ -104,8 +106,9 @@ function mapStyle(T,src,st){
  txt('city-n','place',cls('city','town'),{'text-font':ZONE_FONT,'text-size':['interpolate',['linear'],['zoom'],4,13,8,['match',['get','class'],'city',22,15],12,['match',['get','class'],'city',36,24]],'text-max-width':8,'symbol-sort-key':['coalesce',['get','rank'],20]},{'text-halo-width':2.6},{minzoom:4,maxzoom:13.5});
  txt('land-n','place',cls('country'),{'text-font':ZONE_FONT,'text-size':20,'text-max-width':7},{'text-halo-width':2.4},{maxzoom:6});
  const pin=(id,source)=>L.push({id,type:'symbol',source,...(source==='cams'?{minzoom:9.5}:{}),layout:{'icon-image':['get','icon'],'icon-size':['*',st.size/100,['get','k']],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':source!=='saved'}});
+ L.push({id:'sig',type:'symbol',source:'sig',minzoom:13.5,layout:{'icon-image':['get','icon'],'icon-size':['interpolate',['linear'],['zoom'],13.5,.42*st.size/100,16,.8*st.size/100,18,1.150*st.size/100],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':true}});
  pin('saved','saved');pin('cams','cams');pin('sel','sel');
- return{version:8,name:'Leonida Drive '+T.name,sources:{map:src,route:{type:'geojson',data:st.route},alt:{type:'geojson',data:st.alt},near:{type:'geojson',lineMetrics:true,data:st.near},jam:{type:'geojson',data:st.jam},ztl:{type:'geojson',data:st.ztl},...(st.flow?{flow:{type:'raster',tiles:[st.flow],tileSize:512,maxzoom:20,attribution:'© TomTom'}}:{}),cams:{type:'geojson',data:st.cams},acc:{type:'geojson',data:st.acc},saved:{type:'geojson',data:st.saved},sel:{type:'geojson',data:st.sel}},layers:L,
+ return{version:8,name:'Leonida Drive '+T.name,sources:{map:src,route:{type:'geojson',data:st.route},alt:{type:'geojson',data:st.alt},near:{type:'geojson',lineMetrics:true,data:st.near},jam:{type:'geojson',data:st.jam},ztl:{type:'geojson',data:st.ztl},...(st.flow?{flow:{type:'raster',tiles:[st.flow],tileSize:512,maxzoom:20,attribution:'© TomTom'}}:{}),cams:{type:'geojson',data:st.cams},sig:{type:'geojson',data:st.sig},acc:{type:'geojson',data:st.acc},saved:{type:'geojson',data:st.saved},sel:{type:'geojson',data:st.sel}},layers:L,
   light:{anchor:'map',position:[1.4,235,48],color:T.light,intensity:T.glow?.3:.3},
   sky:{'sky-color':T.sky,'horizon-color':T.horizon,'fog-color':T.haze,'sky-horizon-blend':.85,'horizon-fog-blend':.6,'fog-ground-blend':.6,'atmosphere-blend':0}};
 }

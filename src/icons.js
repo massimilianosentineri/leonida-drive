@@ -48,6 +48,8 @@ const CATS=[
 ['lavori','Lavori in corso','#e0901f',0,[['f','M10.300 2.500h3.400l1.500 5H8.800z'],['f','M8.100 9.700h7.800l1.500 5H6.600z'],['f','M5.900 16.900h12.200l.6 1.900H21.500V22h-19v-3.200h2.800z']],[],[]],
 ['chiusa','Strade chiuse','#b3202e',0,[['f',circ(12,12,9.500)],['x','M5.800 9.900h12.400v4.200H5.800z']],[],[]],
 ['pericolo','Pericoli','#e0901f',0,[['f','M12 2.200L23 21.500H1z'],['z','M12 9v5.500M12 18v.1',2.400]],[],[]],
+['stop','Stop','#d5202f',0,[['k','M6.800 9.900c-.5-.6-2.200-.6-2.200.6 0 1.500 2.300.8 2.300 2.300 0 1.300-1.900 1.300-2.500.5M8.400 9.800h3M9.900 9.800v4.200M14.300 9.800a1.300 2.100 0 1 0 .01 0M17.500 14V9.800h1.100a1.200 1.200 0 0 1 0 2.400h-1.100',1.300]],[],[]],
+['semaforo','Semafori','#3a3f55',0,[['f','M9 1.500h6a2.500 2.500 0 0 1 2.500 2.500v16a2.500 2.500 0 0 1-2.500 2.500H9A2.500 2.500 0 0 1 6.500 20V4A2.500 2.500 0 0 1 9 1.500z'],['c',circ(12,5.800,2.300),'#ff4b3e'],['c',circ(12,12,2.300),'#ffc400'],['c',circ(12,18.200,2.300),'#35c759']],[],[]],
 ['salvati','Posti salvati','#e0821f',0,[['f','M12 2.800l2.800 6 6.600.8-4.900 4.500 1.300 6.500-5.800-3.300-5.800 3.300 1.300-6.500-4.900-4.500 6.600-.8z']],[],[]]
 ].map(([id,name,color,rank,art,cls,sub])=>({id,name,color,rank,art,cls,sub}));
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
@@ -59,12 +61,14 @@ const CAT_RANK=['match',CAT_EXPR,...CATS.filter(c=>c.rank).flatMap(c=>[c.id,c.ra
 const GROUPS=[['Mangiare','ristoranti',['ristoranti','fast','gelato','caffe','forno']],['Bere','bar',['bar','locali','caffe']],['Spesa','spesa',['spesa','forno']],['Negozi','negozi',['negozi','moda','gioielli','capelli']],['Benzina','benzina',['benzina','officina']],['Parcheggi','parcheggio',['parcheggio']],['Salute','ospedale',['ospedale','farmacia']],['Da vedere','vista',['vista','musei','spettacoli','parchi']],['Mare','porto',['porto','sport']],['Trasporti','treno',['treno','bus','porto','aeroporto']],['Dormire','hotel',['hotel']],['Servizi','municipio',['banca','posta','polizia','pompieri','municipio','acqua']]];
 
 const IW=96,IH=112; // misura fissa di ogni icona, a densità 3x
-function glyph(g,art,color,ink){for(const[t,d,w]of art){const p=new Path2D(d),col=t==='x'||t==='z'?color:ink;if(t==='s'||t==='z'){g.strokeStyle=col;g.lineWidth=w||2;g.lineCap=g.lineJoin='round';g.stroke(p)}else{g.fillStyle=col;g.fill(p)}}}
+function glyph(g,art,color,ink){for(const[t,d,w]of art){const p=new Path2D(d),col=t==='x'||t==='z'?color:ink;if(t==='s'||t==='z'){g.strokeStyle=col;g.lineWidth=w||2;g.lineCap=g.lineJoin='round';g.stroke(p)}else if(t==='k'){g.strokeStyle='#fff';g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke(p)}else{g.fillStyle=t==='c'?w:col;g.fill(p)}}} // c: colore proprio, k: tratto bianco
 function contain(g,img,x,y,w,h){const iw=img.naturalWidth||img.width||1,ih=img.naturalHeight||img.height||1,k=Math.min(w/iw,h/ih);g.drawImage(img,x-iw*k/2,y-ih*k/2,iw*k,ih*k)}
 let NEON=false,TILES=false; // tessere chiare con simbolo nero: con il pack Leonida o insieme a un set di icone importato
 const TILE={[C.cibo]:'#d7e4f8',[C.bere]:'#d7e4f8',[C.spesa]:'#d7e4f8',[C.negozi]:'#ffd9d6',[C.auto]:'#d7e4f8',[C.salute]:'#c9a6f7',[C.cultura]:'#ffffff',[C.verde]:'#b8e8b9',[C.mare]:'#9fb6f7',[C.notte]:'#9fb6f7',[C.civico]:'#7edb80','#d92672':'#ff6abb'};
 // disegni più pieni per le tessere: colore, forma (q quadrata, o ottagono, c cerchio), simbolo
 const BOLD={
+stop:['#e0202f','o',[['k','M6.800 9.900c-.5-.6-2.200-.6-2.200.6 0 1.500 2.300.8 2.300 2.300 0 1.300-1.900 1.300-2.500.5M8.400 9.800h3M9.900 9.800v4.200M14.300 9.800a1.300 2.100 0 1 0 .01 0M17.500 14V9.800h1.100a1.200 1.200 0 0 1 0 2.400h-1.100',1.300]]],
+semaforo:['#ffffff','q',[['f','M9 1.500h6a2.500 2.500 0 0 1 2.500 2.500v16a2.500 2.500 0 0 1-2.500 2.500H9A2.500 2.500 0 0 1 6.500 20V4A2.500 2.500 0 0 1 9 1.500z'],['c',circ(12,5.800,2.300),'#ff4b3e'],['c',circ(12,12,2.300),'#ffc400'],['c',circ(12,18.200,2.300),'#35c759']]],
 incidente:['#ff8a7a','o',[['f','M12 1.500l2.600 5 5.300-2-1.800 5.300 4.900 2.700-5 2.500 1.700 5.500-5.400-2L12 22.500l-2.400-4-5.300 2L6 15 1 12.500l4.900-2.700L4.100 4.500l5.300 2z'],['z','M12 8.300v4.700M12 16.300v.1',2.300]]],
 lavori:['#ffb84d','o',[['f','M10.300 2.500h3.400l1.500 5H8.800z'],['f','M8.100 9.700h7.800l1.500 5H6.600z'],['f','M5.900 16.900h12.200l.6 1.900H21.500V22h-19v-3.200h2.800z']]],
 chiusa:['#ff8a7a','o',[['f',circ(12,12,9.500)],['x','M5.800 9.900h12.400v4.200H5.800z']]],

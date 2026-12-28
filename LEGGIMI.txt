@@ -21,6 +21,7 @@ Consigli per la guida
 - Voce: in Impostazioni, Voce della guida scegli Paola, Serena o Riccardo. Si scaricano una volta (60-90 MB) e poi parlano dal telefono.
 - Troppe icone sulla mappa? Impostazioni, Icone, "Quali vedere".
 - ZTL: il percorso evita quelle segnate su OpenStreetMap, ma l'elenco non è completo e gli orari possono mancare. Valgono sempre i cartelli.
+- Stop e semafori: da OpenStreetMap, l'elenco non è completo. Fai sempre attenzione ai segnali veri.
 - Orari, telefono e sito dei posti: da OpenStreetMap, dove qualcuno li ha inseriti.
 - Auto parcheggiata: si salva a fine guida; la ritrovi toccando la barra di ricerca vuota. Resta solo sul telefono.
 - Bussola: su iPhone, al primo tocco, consenti l'accesso a movimento e orientamento. iPhone lo chiede a ogni apertura; si può spegnere in Impostazioni, Avvisi e bussola.
