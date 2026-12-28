@@ -81,6 +81,7 @@ ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:26px
 .act:disabled{opacity:.5}
 #turn{position:absolute;top:calc(var(--t) + 12px);left:var(--l);right:var(--r);max-width:460px;display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:24px;background:var(--ink);color:var(--paper);border-color:var(--paper)}
 #turn svg{flex:none}
+#turn strong{display:block;font-size:22px;line-height:1.12;margin-top:3px}#turn .keep{display:inline-block;margin-top:7px;padding:3px 10px;border-radius:9px;background:#fff;color:#20233d;font-weight:700}#turn .then{display:flex;align-items:center;gap:6px;margin-top:7px;opacity:.85}
 #turn b{font-size:28px;line-height:1.05;display:block;font-variant-numeric:tabular-nums}
 #hud{display:flex;align-items:center;gap:16px}
 #hud div b{font-size:24px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
@@ -96,7 +97,7 @@ ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:26px
 .vox{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 14px;border-radius:16px;background:var(--field);border:2.5px solid transparent}.vox[aria-pressed=true]{border-color:var(--hot)}.vox:disabled{opacity:.6}
 .neon .stick{border-radius:14px;border-width:1.5px}.neon #bar{border-radius:14px}.neon #chips button,.neon #side button,.neon .act,.neon .seg,.neon .seg button,.neon .tog,.neon .x,.neon #bar button{border-radius:10px}
 .neon h2,.neon #turn b,.neon #hud div b,.neon #chips button,.neon .act,.neon .alts b,.neon .fuel b{font-family:"Barlow Condensed","Kumbh Sans",sans-serif;text-transform:uppercase;letter-spacing:.02em}.neon #chips button{font-size:18px}.neon .act{font-size:18px}.neon .pick h2{font-size:25px}
-.neon #turn{background:var(--paper);color:#fff;border-color:var(--line)}.neon #turn b{font-size:33px}.neon .lanes .on{background:#fff;color:#20233d}.neon #zone{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;transform:none;color:#fff;-webkit-text-stroke-color:#0c0e1e}.neon #studio h2{font-family:"Barlow Condensed",sans-serif}
+.neon #turn{background:var(--paper);color:#fff;border-color:var(--line)}.neon #turn b{font-size:33px}.neon #turn strong{font-family:"Barlow Condensed","Kumbh Sans",sans-serif;font-size:27px;font-weight:700}.neon .lanes .on{background:#fff;color:#20233d}.neon #zone{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;transform:none;color:#fff;-webkit-text-stroke-color:#0c0e1e}.neon #studio h2{font-family:"Barlow Condensed",sans-serif}
 :root[data-map=neonnight] .maplibregl-ctrl-attrib a,:root[data-map=neonnight] .maplibregl-ctrl-attrib-inner{color:#eef0ff!important;text-shadow:0 0 3px #0b0f24,0 0 3px #0b0f24}
 #frame,.dot{display:none;position:absolute;pointer-events:none}.neon.guida #frame{display:block;inset:3px;border:3px solid #fe6abb;border-radius:46px;box-shadow:0 0 14px #fe6abb99,inset 0 0 14px #fe6abb66}
 .neon.guida .dot{display:grid;place-items:center;left:-15px;top:-15px;width:30px;height:30px;border-radius:15px;border:3px solid #0c0e1e;background:#fe6abb;transition:transform .25s linear;font:700 15px "Barlow Condensed",sans-serif;color:#fff}.neon.guida #dotN{background:#0c0e1e}
