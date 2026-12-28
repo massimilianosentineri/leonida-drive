@@ -596,7 +596,7 @@ function startDrive(sim){unlock();
 
 /* ---------- Nome della zona, come quando entri in un quartiere ---------- */
 let zone='',zT;
-function showZone(){if(!me&&!DEMO||drive||route||map.getZoom()<12.500||!$('studio').hidden)return;const c=map.getCenter().toArray();let b=null,bd=map.getZoom()>14.500?1500:4000;
+function showZone(){if(drive||route||map.getZoom()<12.500||!$('studio').hidden)return;const c=map.getCenter().toArray();if(!DEMO&&dist(c,START.center)<30)return;let b=null,bd=map.getZoom()>14.500?1500:4000;
  for(const f of map.querySourceFeatures('map',{sourceLayer:'place',filter:['in',['get','class'],['literal',['suburb','neighbourhood','quarter','village','town','city','hamlet']]]})){const d=dist(c,f.geometry.coordinates);if(d<bd){bd=d;b=f.properties['name:it']||f.properties.name}}
  if(!b||b===zone)return;zone=b;$('zone').textContent=b;$('zone').classList.add('on');clearTimeout(zT);zT=setTimeout(()=>$('zone').classList.remove('on'),3400)}
 
