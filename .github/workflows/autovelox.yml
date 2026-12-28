@@ -1,9 +1,9 @@
-name: Aggiorna autovelox
-# Si avvia a mano da Actions, "Aggiorna autovelox", "Run workflow"
+name: Aggiorna autovelox e ZTL
+# Si avvia a mano da Actions, "Aggiorna autovelox e ZTL", "Run workflow"
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/autovelox.yml', 'dati/autovelox.py']
+    paths: ['.github/workflows/autovelox.yml', 'dati/autovelox.py', 'dati/ztl.py']
 permissions:
   contents: write
 jobs:
@@ -17,7 +17,11 @@ jobs:
       - run: osmium tags-filter italia.osm.pbf n/highway=speed_camera r/type=enforcement -o v.osm.pbf
       - run: python3 dati/autovelox.py v.osm.pbf autovelox.json
       - run: |
+          osmium tags-filter italia.osm.pbf wr/boundary=limited_traffic_zone,low_emission_zone -o z.osm.pbf
+          osmium export z.osm.pbf --geometry-types=polygon -f geojson -o z.geojson
+          python3 dati/ztl.py z.geojson ztl.json
+      - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add autovelox.json
-          git diff --cached --quiet || (git commit -m "Aggiorna elenco autovelox" && git pull --rebase && git push)
+          git add autovelox.json ztl.json
+          git diff --cached --quiet || (git commit -m "Aggiorna autovelox e ZTL" && git pull --rebase && git push)
