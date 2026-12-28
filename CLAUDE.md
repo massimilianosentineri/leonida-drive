@@ -38,7 +38,7 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Segnalazioni: `loadInc` legge TomTom Incident Details v5 lungo il percorso (riquadri fino a 2.500 km², in guida ogni 5 minuti); si attiva da sola con la chiave, `nav.inc` la spegne
 - Stop e semafori: `segnali/x_y.json` (riquadri di mezzo grado, da `dati/segnali.py`, Actions "Aggiorna stop e semafori"); `loadSig` tiene solo quelli nel senso di marcia
 - Avvisi vocali: `speak(testo, subito, tipo)`; i tipi sono in `SAY`, le scelte in `nav.say` (il limite usa `nav.over`)
-- Sensi unici: livello `ow` in `src/style.js`, frecce disegnate in `styleimagemissing`
+- Sensi unici: `oneWays` divide le vie agli incroci e mette le frecce a metà, `owTick` le aggiorna attorno al centro della mappa; frecce disegnate in `styleimagemissing`
 - Tempi: `leftSec`/`timeOf`. Con TomTom vale `r.prof` dal tempo reale (`progress`); senza, i tempi di Valhalla si correggono con la tabella `REAL`. `lido-pace` impara il passo dell'utente per mezzo
 - Svolte: `headline()` dà titolo grande e dettaglio (numero di uscita da `sign`); corsie da Valhalla, altrimenti `laneSide` usa il numero di corsie
 - Musica: con `nav.duck` l'audio è `transient` solo mentre parla, poi l'AudioContext si sospende (`idle`)

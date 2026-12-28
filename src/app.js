@@ -40,14 +40,14 @@ async function setFile(id,f){try{const src=await fileToSrc(f);custom[id]={mode:'
 function resetIcon(id){delete custom[id];delete imgs[id];keep();refreshIcon(id)}
 
 /* ---------- Mappa ---------- */
-let ztlMap={type:'FeatureCollection',features:[]};
+let ztlMap={type:'FeatureCollection',features:[]},owMap=ztlMap;
 // segnalazioni TomTom: categoria, icona, nome, plurale
 const INC={1:['Incidente','incidente','incidenti'],2:['Nebbia','pericolo','tratti con nebbia'],3:['Pericolo','pericolo','pericoli'],5:['Ghiaccio','pericolo','tratti con ghiaccio'],7:['Corsia chiusa','lavori','corsie chiuse'],8:['Strada chiusa','chiusa','strade chiuse'],9:['Lavori in corso','lavori','lavori in corso'],10:['Vento forte','pericolo','tratti con vento forte'],11:['Allagamento','pericolo','allagamenti'],14:['Veicolo fermo','pericolo','veicoli fermi']};
 const state=()=>({size:gsize,filter,hide,route:route?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:drive?.geo?.ahead||route.coords}}:FC([]),near:drive?.geo?.near||FC([]),
  alt:FC(route&&!drive&&routes.length>1?routes.flatMap((x,i)=>x===route?[]:[{type:'Feature',properties:{i},geometry:{type:'LineString',coordinates:x.coords}}]):[]),
  flow:nav.flow&&ttKey()&&!DEMO?`code://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?tileSize=512&key=${ttKey()}`:'',
  jam:FC(route&&Array.isArray(route.jams)?route.jams.filter(j=>!drive||j.b>drive.info.d+60).map(j=>({type:'Feature',properties:{mag:j.mag},geometry:{type:'LineString',coordinates:drive&&j.a<drive.info.d+60?drive.info.cut(drive.info.d+60,j.b):j.line}})):[]),
- ztl:ztlMap,sig:FC((route?.sig||[]).map(o=>PT(o.at,{icon:o.k===1?'i-stop':'i-semaforo'}))),
+ ztl:ztlMap,ow:owMap,sig:FC((route?.sig||[]).map(o=>PT(o.at,{icon:o.k===1?'i-stop':'i-semaforo'}))),
  cams:FC([...(Array.isArray(route?.cams)?route.cams.map(c=>PT(c.at,{icon:'i-autovelox',k:.95})):[]),...(route?.inc||[]).filter(o=>!drive||o.b>drive.info.d).map(o=>PT(o.at,{icon:'i-'+INC[o.c][1],k:.95}))]),acc:ring(),
  saved:FC([...saved.map(s=>PT(s.at,{...s,icon:'i-salvati',k:.8})),...Object.entries(places).map(([k,p])=>PT(p.at,{name:CAT[k].name,cat:k,icon:'i-'+k,k:.9})),...(park?[PT(park.at,{name:'La tua auto',cat:'parcheggiata',icon:'i-parcheggiata',k:.95})]:[])]),sel:FC([...stops.map(s=>PT(s.at,{icon:'i-'+(s.cat||'arrivo'),k:1.05})),...(sel?[PT(sel.at,{icon:'i-'+(sel.cat||'arrivo'),k:1.35})]:[])])});
 const src=()=>DEMO?{type:'vector',tiles:['demo://{z}/{x}/{y}'],minzoom:0,maxzoom:14,attribution:'<a href="https://openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>'}
@@ -610,6 +610,29 @@ function startDrive(sim){unlock();
   if(t-lastUi>250){lastUi=t;ui()}if(drive)raf=requestAnimationFrame(step)};
  raf=requestAnimationFrame(step)}
 
+/* ---------- Sensi unici: ogni via si divide da incrocio a incrocio e le frecce stanno nel mezzo ---------- */
+const CARS=['minor','service','tertiary','secondary','primary','trunk','motorway'];let owSig='';
+function oneWays(){const o=map.getCenter(),kx=111320*Math.cos(o.lat*Math.PI/180),ky=110540,M=650,lines=[],grid=new Map,seen=new Set;
+ for(const f of map.querySourceFeatures('map',{sourceLayer:'transportation',filter:['in',['get','class'],['literal',CARS]]})){const q=f.properties;if(q.brunnel==='tunnel')continue;
+  for(const g of f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.type==='MultiLineString'?f.geometry.coordinates:[]){const c=g.map(p=>[(p[0]-o.lng)*kx,(p[1]-o.lat)*ky]);if(c.length<2||!c.some(p=>Math.abs(p[0])<M&&Math.abs(p[1])<M))continue;
+   const id=c[0].map(Math.round)+'|'+c.at(-1).map(Math.round)+'|'+c.length;if(seen.has(id))continue;seen.add(id);lines.push({c,ow:q.class==='motorway'?0:q.oneway===1?1:q.oneway===-1?-1:0})}}
+ const G=30,cells=(a,b,fn)=>{for(let x=Math.floor((Math.min(a[0],b[0])-3)/G);x<=Math.floor((Math.max(a[0],b[0])+3)/G);x++)for(let y=Math.floor((Math.min(a[1],b[1])-3)/G);y<=Math.floor((Math.max(a[1],b[1])+3)/G);y++)fn(x+','+y)};
+ lines.forEach((l,i)=>{for(let k=1;k<l.c.length;k++){const s={a:l.c[k-1],b:l.c[k],i,k};if(Math.abs(s.a[0])>M*1.3&&Math.abs(s.b[0])>M*1.3)continue;cells(s.a,s.b,k=>{grid.has(k)?grid.get(k).push(s):grid.set(k,[s])})}});
+ const near=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return{t,x:Math.hypot(a[0]+dx*t-p[0],a[1]+dy*t-p[1])}},ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,out=[],put=new Map;
+ lines.forEach((l,i)=>{if(!l.ow)return;const c=l.c,cum=[0];for(let k=1;k<c.length;k++)cum.push(cum[k-1]+Math.hypot(c[k][0]-c[k-1][0],c[k][1]-c[k-1][1]));const tot=cum.at(-1);if(tot<22)return;const cut=[0,tot];
+  for(let k=1;k<c.length;k++){const a=c[k-1],b=c[k],len=cum[k]-cum[k-1],A=ang(a,b);if(!len)continue;if(k>1&&Math.abs((A-ang(c[k-2],a)+540)%360-180)>35)cut.push(cum[k-1]); // una curva secca di solito è un incrocio
+   const done=new Set;cells(a,b,key=>{for(const s of grid.get(key)||[]){if(s.i===i&&Math.abs(s.k-k)<2||done.has(s))continue;done.add(s);const g=Math.abs((ang(s.a,s.b)-A+540)%180-0),d=Math.min(g,180-g);if(d<20)continue; // stessa strada che prosegue
+     const p=near(s.a,a,b),q=near(s.b,a,b);if(p.x<2.5)cut.push(cum[k-1]+len*p.t);if(q.x<2.5)cut.push(cum[k-1]+len*q.t);if(p.x<2.5||q.x<2.5)continue;
+     const e=near(a,s.a,s.b),f=near(b,s.a,s.b);if(e.x<2.5)cut.push(cum[k-1]);if(f.x<2.5)cut.push(cum[k]);if(e.x<2.5||f.x<2.5)continue;
+     const r=[b[0]-a[0],b[1]-a[1]],w=[s.b[0]-s.a[0],s.b[1]-s.a[1]],D=r[0]*w[1]-r[1]*w[0];if(!D)continue;const t=((s.a[0]-a[0])*w[1]-(s.a[1]-a[1])*w[0])/D,u=((s.a[0]-a[0])*r[1]-(s.a[1]-a[1])*r[0])/D;if(t>=0&&t<=1&&u>=0&&u<=1)cut.push(cum[k-1]+len*t)}})}
+  cut.sort((x,y)=>x-y);const at=d=>{let k=1;while(k<c.length-1&&cum[k]<d)k++;const t=(d-cum[k-1])/(cum[k]-cum[k-1]||1);return[c[k-1][0]+(c[k][0]-c[k-1][0])*t,c[k-1][1]+(c[k][1]-c[k-1][1])*t]};
+  for(let j=1;j<cut.length;j++){const x=cut[j-1],L=cut[j]-x;if(L<24)continue;const n=Math.max(1,Math.round(L/75));for(let m=0;m<n;m++){const d=x+L*(m+.5)/n,p=at(d),u=at(d-5),w=at(d+5);if(Math.abs(p[0])>M||Math.abs(p[1])>M)continue;if(Math.abs((ang(u,p)-ang(p,w)+540)%360-180)>25)continue;const dirA=ang(u,w);let cross=false;cells([p[0]-7,p[1]-7],[p[0]+7,p[1]+7],key=>{if(!cross)for(const s of grid.get(key)||[]){if(s.i===i)continue;const g=(ang(s.a,s.b)-dirA+540)%180;if(Math.min(g,180-g)>=20&&near(p,s.a,s.b).x<10){cross=true;break}}});if(cross)continue; // troppo vicina a un'altra via
+    
+    const r=(-ang(u,w)+(l.ow<0?180:0)+360)%360,cx=Math.floor(p[0]/20),cy=Math.floor(p[1]/20);let dup=false;for(let e=-1;e<2;e++)for(let f=-1;f<2;f++)for(const z of put.get((cx+e)+','+(cy+f))||[])if(Math.hypot(z[0]-p[0],z[1]-p[1])<20&&Math.abs((z[2]-r+540)%360-180)<40&&Math.abs(Math.sin((z[2]+Math.atan2(z[1]-p[1],z[0]-p[0])*180/Math.PI)*Math.PI/180)*Math.hypot(z[0]-p[0],z[1]-p[1]))<2.5)dup=true;if(dup)continue; // stesso tratto ripetuto in due riquadri vicini
+    const key=cx+','+cy;put.has(key)?put.get(key).push([p[0],p[1],r]):put.set(key,[[p[0],p[1],r]]);out.push({type:'Feature',properties:{r:Math.round(r)},geometry:{type:'Point',coordinates:[o.lng+p[0]/kx,o.lat+p[1]/ky]}})}}});
+ return{type:'FeatureCollection',features:out}}
+function owTick(){if(document.hidden||!map?.getSource('ow')||map.getZoom()<15.6)return;const c=map.getCenter(),k=Math.round(c.lng*500)+','+Math.round(c.lat*700)+','+map.isSourceLoaded('map');if(k===owSig)return;owSig=k;owMap=oneWays();map.getSource('ow').setData(owMap)}
+
 /* ---------- Nome della zona, come quando entri in un quartiere ---------- */
 let zone='',zT;
 function showZone(){if(drive||route||map.getZoom()<12.500||!$('studio').hidden)return;const c=map.getCenter().toArray();if(!DEMO&&dist(c,START.center)<4000&&!(me&&dist(c,me.at)<2e4))return;let b=null,bd=map.getZoom()>14.500?1500:4000;
@@ -714,7 +737,7 @@ async function start(back={}){
  let warned;map.on('error',e=>{console.warn(e.error?.message||e);if(!DEMO&&!warned&&/fetch|load|network/i.test(e.error?.message||'')){warned=1;toast('Mappa non raggiungibile: controlla la connessione',5000)}});
  for(const n of['style.load','load'])map.on(n,push); // ciò che è arrivato mentre la mappa si caricava
  wire();chips();haze();setInterval(applyLook,60000);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&applyLook());
- map.once('load',()=>{setTimeout(startVoice,1500);if(!DEMO)loadZtl();showZone();if(DEMO){setMe([7.42085,43.73475],-38);if(!back.view)toast('Prova su Monaco: tocca un’icona, poi “Portami qui”',5000)}else{const k=location.href.search(/[?#&]link=/);if(k>0){let t=location.href.slice(k+6);try{t=decodeURIComponent(t)}catch{}history.replaceState(null,'',location.pathname);locate(false);openLink(t)}else locate(!back.view)}});
+ map.once('load',()=>{setInterval(owTick,900);setTimeout(startVoice,1500);if(!DEMO)loadZtl();showZone();if(DEMO){setMe([7.42085,43.73475],-38);if(!back.view)toast('Prova su Monaco: tocca un’icona, poi “Portami qui”',5000)}else{const k=location.href.search(/[?#&]link=/);if(k>0){let t=location.href.slice(k+6);try{t=decodeURIComponent(t)}catch{}history.replaceState(null,'',location.pathname);locate(false);openLink(t)}else locate(!back.view)}});
  if(back.q){$('q').value=back.q;$('q').oninput()}
  window.claude?.hot?.snapshot?.(()=>({q:$('q').value,view:{center:map.getCenter().toArray(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()}}));
 }
