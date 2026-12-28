@@ -83,10 +83,11 @@ function lookPanel(){const set=k=>v=>{look[k]=v;store.set('look',look);applyLook
  sheet(head('Colori e luce',look.luce==='auto'?'La luce segue il sole nel posto in cui sei.':'La luce resta fissa.',settings),el('span',{className:'fld',textContent:'Colori'}),segm('Colori',{neon:'Leonida',classica:'Miami'},look.set,set('set')),el('span',{className:'fld',textContent:'Luce'}),segm('Luce',{auto:'Auto',giorno:'Giorno',...(look.set==='neon'?{}:{tramonto:'Tramonto'}),notte:'Notte'},look.luce,set('luce')))}
 function alertPanel(){const sw=(k,t,d,then)=>{const b=el('button',{className:'set',onclick:()=>{nav[k]=!nav[k];store.set('nav',nav);then?.();alertPanel()}},el('span',{},el('b',{textContent:t}),el('small',{textContent:d})),el('u',{}));b.setAttribute('role','switch');b.setAttribute('aria-checked',!!nav[k]);return b};
  sheet(head('Avvisi e bussola','',settings),el('div',{className:'sets'},sw('cams','Autovelox','Avvisa prima di quelli fissi conosciuti',()=>routes.forEach(r=>delete r.cams)),sw('inc','Incidenti, lavori e chiusure',ttKey()?'Avvisa lungo il percorso, dati TomTom':'Si attiva quando inserisci la chiave TomTom',()=>routes.forEach(r=>{delete r.inc})),sw('sig','Stop e semafori','Sulla mappa, lungo il percorso',()=>routes.forEach(r=>{delete r.sig})),sw('compass','Bussola da fermo','Freccia e mappa girano con il telefono',()=>nav.compass?askCompass():0)),el('small',{style:'margin-top:8px',textContent:'iPhone chiede il permesso per la bussola a ogni apertura e un sito non può evitarlo. Se la spegni non lo chiede più: la freccia gira comunque quando ti muovi.'}))}
+const manB=()=>{const b=el('button',{className:'set',onclick:()=>{nav.man=!nav.man;store.set('nav',nav);b.setAttribute('aria-checked',nav.man)}},el('span',{},el('b',{textContent:'Vista animata agli incroci'}),el('small',{textContent:'Solo in auto: rotonde dall’alto, svolte e svincoli in primo piano'})),el('u',{}));b.setAttribute('role','switch');b.setAttribute('aria-checked',!!nav.man);return b};
 function viewPanel(k='map'){const c=cam[k],L=LIM[k],show=()=>{tuning=true;const h=$('sheet').offsetHeight;map.jumpTo({center:me?.at||map.getCenter(),zoom:c.z,pitch:c.p,padding:car()?{top:VH()*(k!=='map'?.42:0),bottom:0,left:leftPad,right:0}:{top:VH()*(k!=='map'?.24:.08),bottom:h+10,left:0,right:0}})},save=()=>store.set('cam',cam),out=()=>{tuning=false;if(me)locate();else map.setPadding(arrowPad)};
  const sl=(name,a,b,min,max,step,val,on,fmt)=>{const o=el('output',{textContent:fmt(val)}),i=el('input',{type:'range',min,max,step});i.value=val;i.setAttribute('aria-label',name);i.oninput=()=>{on(+i.value);o.textContent=fmt(+i.value);show()};i.onchange=save;return el('div',{className:'sl'},el('div',{},el('b',{textContent:name}),o),i,el('div',{},el('small',{textContent:a}),el('small',{textContent:b})))};
  const w=L.z[1]-L.z[0];
- sheet(head('Vista','',settings,out),segm('Quale vista',{map:'Mappa',drive:'In guida',walk:'A piedi'},k,viewPanel),el('small',{style:'margin:8px 0 0',textContent:{map:'Quando guardi la mappa senza un percorso avviato.',drive:'Mentre segui un percorso in auto o in bici.',walk:'Mentre segui un percorso a piedi.'}[k]}),
+ sheet(head('Vista','',settings,out),segm('Quale vista',{map:'Mappa',drive:'In guida',walk:'A piedi'},k,viewPanel),el('small',{style:'margin:8px 0 0',textContent:{map:'Quando guardi la mappa senza un percorso avviato.',drive:'Mentre segui un percorso in auto o in bici.',walk:'Mentre segui un percorso a piedi.'}[k]}),k==='drive'?el('div',{className:'sets'},manB()):null,
   sl('Distanza dalla freccia','Vicina','Lontana',0,100,1,Math.round((L.z[1]-c.z)/w*100),v=>c.z=L.z[1]-w*v/100,v=>v+'%'),
   sl('Inclinazione','Dall’alto','Verso l’orizzonte',L.p[0],L.p[1],1,c.p,v=>c.p=v,v=>v+'°'),
   el('div',{className:'row'},el('button',{className:'act',textContent:'Valori iniziali',onclick:()=>{Object.assign(c,VIEW[k]);save();viewPanel(k)}}),el('button',{className:'act hot',textContent:'Fatto',onclick:()=>{out();settings()}})));show()}
@@ -253,7 +254,7 @@ function pick(p,fly){if(p.cat==='parcheggiata'&&park)p.sub=parkSub();else if(wal
  if(fly)unfollow(),map.flyTo({center:p.at,zoom:Math.max(16.4,map.getZoom()),pitch:Math.max(50,map.getPitch()),duration:reduce?0:1300,padding:{top:0,bottom:car()?0:120,left:leftPad,right:0}})}
 
 /* ---------- Percorso: opzioni, servizi, alternative ---------- */
-const nav={mode:'auto',tolls:false,highways:false,ferry:false,voice:true,cams:true,traffic:true,flow:false,voce:'base',duck:true,over:true,compass:true,ztl:true,inc:true,sig:true,fuel:0,...store.get('nav',{})};
+const nav={mode:'auto',tolls:false,highways:false,ferry:false,voice:true,cams:true,traffic:true,flow:false,voce:'base',duck:true,over:true,compass:true,ztl:true,inc:true,sig:true,man:true,fuel:0,...store.get('nav',{})};
 const MODES={auto:['Auto','In auto','routed-car'],bicycle:['Bici','In bici','routed-bike'],pedestrian:['A piedi','A piedi','routed-foot']};
 const TURN={'sharp right':'Svolta decisa a destra','right':'Svolta a destra','slight right':'Tieni la destra','straight':'Prosegui dritto','slight left':'Tieni la sinistra','left':'Svolta a sinistra','sharp left':'Svolta decisa a sinistra','uturn':'Fai inversione'};
 const say=s=>{const on=s.name?` in ${s.name}`:'';if(s.type==='stop')return`Arrivo alla tappa: ${s.stop.name}`;if(s.type==='arrive')return`Arrivo a ${route?.to?.name||'destinazione'}`;if(s.text)return s.text.replace(/\.$/,'');if(s.type==='depart')return`Parti${on}`;
@@ -309,7 +310,7 @@ const laneSide=(T,s)=>{if(s.lanes?.length>1||s.type!=='turn'||!/left|right/.test
 function fromValhalla(t,to){const coords=[],cum=[],steps=[],prof={at:[0],s:[0]};let sum=0;
  t.legs.forEach((l,n)=>{const c=decode6(l.shape),base=coords.length,last=n===t.legs.length-1;for(const p of c){cum.push(coords.length?cum.at(-1)+dist(coords.at(-1),p):0);coords.push(p)}
   for(const m of l.maneuvers){const k=VT[m.type],P=cum[Math.min(base+m.end_shape_index,cum.length-1)];if(m.time>0){const v=m.length*3600/m.time;sum+=nav.mode==='auto'&&m.type!==28&&v>1?m.length*3600/realSpeed(v):m.time;prof.at.push(P);prof.s.push(sum)}
-   if(m.type===27&&steps.at(-1)?.kind===26&&m.sign&&!steps.at(-1).sign.to&&!steps.at(-1).sign.road)steps.at(-1).sign=signOf(m);if(m.type===27||(n&&k==='d'))continue;const stop=k==='a'&&!last;
+   if(m.type===27&&steps.at(-1)?.kind===26&&m.sign&&!steps.at(-1).sign.to&&!steps.at(-1).sign.road)steps.at(-1).sign=signOf(m);if(m.type===27&&steps.at(-1)?.kind===26)steps.at(-1).out=cum[Math.min(base+m.begin_shape_index,cum.length-1)];if(m.type===27||(n&&k==='d'))continue;const stop=k==='a'&&!last;
    steps.push({type:stop?'stop':k==='d'?'depart':k==='a'?'arrive':k==='r'?'roundabout':'turn',stop:stop?to[n]:undefined,kind:m.type,sign:signOf(m),mod:k&&k.length>1?k:'straight',exit:m.roundabout_exit_count,name:m.street_names?.[0]||'',text:stop?'':m.instruction,voice:stop?'':m.verbal_pre_transition_instruction,lanes:lanesV(m.lanes),at:cum[Math.min(base+m.begin_shape_index,cum.length-1)]})}});
  return{coords,distance:t.summary.length*1000,duration:sum||t.summary.time,prof,toll:!!t.summary.has_toll,highway:!!t.summary.has_highway,ferry:!!t.summary.has_ferry,via:'Valhalla',steps}}
 function fromOsrm(r,to){let at=0;const steps=[];
@@ -438,7 +439,7 @@ function track(r){const c=r.coords,cum=[0];for(let i=1;i<c.length;i++)cum.push(c
  const seg=d=>{let a=1,b=c.length-1;while(a<b){const m=a+b>>1;cum[m]<d?a=m+1:b=m}return a};
  const pos=d=>{d=Math.max(0,Math.min(tot,d));const i=seg(d),t=(d-cum[i-1])/((cum[i]-cum[i-1])||1);return[c[i-1][0]+(c[i][0]-c[i-1][0])*t,c[i-1][1]+(c[i][1]-c[i-1][1])*t]};
  const k=tot/(r.steps.at(-1).at||tot);
- return{r,tot,pos,cut:(a,b)=>[pos(a),...c.slice(seg(a),seg(b)),pos(b)],steps:r.steps.map(s=>({...s,at:s.at*k})),dir:d=>brg(pos(Math.min(d,tot-2)),pos(Math.min(tot,d+16))),
+ return{r,tot,pos,cut:(a,b)=>[pos(a),...c.slice(seg(a),seg(b)),pos(b)],steps:r.steps.map(s=>({...s,at:s.at*k,...(s.out?{out:s.out*k}:{})})),dir:d=>brg(pos(Math.min(d,tot-2)),pos(Math.min(tot,d+16))),
   project(p,from=0,to=tot){let b={x:1e9,d:from};for(let i=Math.max(1,seg(from));i<c.length&&cum[i-1]<=to;i++){const s=toSeg(p,c[i-1],c[i]);if(s.x<b.x)b={x:s.x,d:cum[i-1]+(cum[i]-cum[i-1])*s.t}}return b}}}
 
 /* Scheda del percorso */
@@ -567,7 +568,18 @@ function startDrive(sim){unlock();
   if(cam&&!said.has('c'+cam.d)){said.add('c'+cam.d);speak(camT(cam,cam.d-d),false,'cams')}
   const sg=T.r.sig?.find(o=>o.d>d+25),sk=sg&&(sg.k===1?'stop':'sema');if(sg&&sg.d-d<Math.max(120,v*9)&&!said.has('s'+sg.d)){said.add('s'+sg.d);speak(`${sg.k===1?'Stop':'Semaforo'} tra ${spoken(sg.d-d)}`,false,sk)}
   else if(V.ready&&Array.isArray(T.r.cams)){const r=Math.max(400,v*20),c=T.r.cams.find(c=>c.d-d>=r&&c.d-d<r+v*8);if(c)prep(camT(c,r),'cams')}};
- const shoot=p=>map.jumpTo({center:p,bearing:b,zoom:z,pitch:guideCam().p,padding:{top:VH()*(leftPad?.42:.34),bottom:0,left:leftPad,right:0}});
+ // vista agli incroci, solo in auto: rotonde e inversioni dall'alto, svolte ravvicinate, svincoli e immissioni in prospettiva
+ let tilt=guideCam().p,lead=0;
+ const manView=sp=>{if(!nav.man||nav.mode!=='auto'||free||reduce)return null;const from=Math.max(90,sp*8);
+  for(const s of T.steps){const k=s.kind,round=/roundabout|rotary/.test(s.type),ramp=k>=17&&k<=25||k===37||k===38||/ramp|merge|fork/.test(s.type),end=round?(s.out||s.at+45)+12:s.at+(ramp?70:14);if(d>end)continue;if(s.at-d>(ramp?Math.max(from,sp*11):from))return null;
+   if(!round&&(s.type!=='turn'&&!ramp||s.mod==='straight'))continue;const c=cam.drive,u=s.mod==='uturn';
+   if(round||u){if(!s.size){const l=T.cut(Math.max(0,s.at-15),Math.min(T.tot,(s.out||s.at+45)+25));let D=45;for(const x of l)for(const y of l)D=Math.max(D,dist(x,y));s.size=D}
+    const px=Math.min(innerWidth-leftPad,VH()*.55),fit=Math.log2(78271.5*Math.cos(me.at[1]*Math.PI/180)*px*.62/s.size);
+    return{p:Math.min(c.p,u?30:15),z:Math.max(16.4,Math.min(18.9,fit)),pad:leftPad?.3:.2,b:round&&s.at-d<45?(s.dir??=T.dir(Math.max(0,s.at-22))):null}}
+   if(ramp)return{p:Math.min(c.p,58),z:Math.min(LIM.drive.z[1],c.z+(sp>19?-.35:.1)),pad:leftPad?.46:.4,b:null};
+   return{p:Math.min(c.p,/sharp/.test(s.mod)?38:48),z:Math.min(LIM.drive.z[1],c.z+.35),pad:leftPad?.4:.3,b:null}}
+  return null};
+ const shoot=p=>map.jumpTo({center:p,bearing:b,zoom:z,pitch:tilt,padding:{top:VH()*((leftPad?.42:.34)+lead),bottom:0,left:leftPad,right:0}});
  const wake=()=>{if(document.visibilityState==='visible')unlock(),navigator.wakeLock?.request('screen').then(l=>{drive?lock=l:l.release()}).catch(()=>{})};document.addEventListener('visibilitychange',wake);
  const end=msg=>{if(!sim&&pc.exp>240){const p=store.get('pace',{}),k=paceKey(T.r);p[k]=Math.max(.7,Math.min(1.4,paceOf(T.r)*.6+pc.act/pc.exp*.4));store.set('pace',p)}if(!sim&&nav.mode==='auto'&&!DEMO&&me&&(msg||dist(startAt,me.at)>150)){const at=me.raw||me.at,near=msg||dist(at,to.at)<1500;if(near||v<1){setPark(at,true);if(msg)msg+=', auto salvata qui'}else noPark()}cancelAnimationFrame(raf);drive=null;document.documentElement.classList.remove('guida');$('lim').hidden=true;if(THEMES[theme+'guida'])restyle();lock?.release?.();document.removeEventListener('visibilitychange',wake);paintMe();$('turn').hidden=true;$('top').hidden=$('side').hidden=false;if(sim&&home)setMe(home.at,home.heading,home.acc);map.easeTo({pitch:cam.map.p,zoom:cam.map.z,padding:{top:0,bottom:0,left:0,right:0},duration:900});pick(to);if(msg){toast(msg);if(!sim)speak(msg.split(',')[0],true,'svolte')}};
  async function reroute(p,h){if(busy||Date.now()-tryT<6000)return;busy=true;tryT=Date.now();toast('Ricalcolo il percorso');
@@ -590,7 +602,8 @@ function startDrive(sim){unlock();
   if(free){p=free;w=me.heading}else{p=T.pos(d);w=T.dir(d)}
   if(!sim&&nav.compass&&Date.now()-cT<1500&&(foot||v<1.2))w=cH; // fermi o a piedi comanda la bussola
   aw+=turnTo(aw,w)*(sim?1:Math.min(1,dt*9));setMe(p,(aw+360)%360);
-  b+=((w-b+540)%360-180)*Math.min(1,dt*3.2);const zt=sim?guideCam().z-.2:guideCam().z-(foot?0:Math.min(2,v*3.6/65));z+=(zt-z)*Math.min(1,dt);shoot(p);if(!free)paintRoute(t);
+  const mv=manView(sim?Math.min(pv,22):v),ez=1-Math.exp(-dt*1.7);if(nav.mode==='auto'){tilt+=((mv?.p??guideCam().p)-tilt)*ez;lead+=((mv?mv.pad-(leftPad?.42:.34):0)-lead)*ez}else tilt=guideCam().p;
+  b+=(((mv?.b??w)-b+540)%360-180)*Math.min(1,dt*3.2);const zt=mv?mv.z:sim?guideCam().z-.2:guideCam().z-(foot?0:Math.min(2,v*3.6/65));z+=(zt-z)*(mv?ez:Math.min(1,dt));shoot(p);if(!free)paintRoute(t);
   if(t-lastUi>250){lastUi=t;ui()}if(drive)raf=requestAnimationFrame(step)};
  raf=requestAnimationFrame(step)}
 

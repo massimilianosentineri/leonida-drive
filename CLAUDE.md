@@ -43,6 +43,7 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Svolte: `headline()` dà titolo grande e dettaglio (numero di uscita da `sign`); corsie da Valhalla, altrimenti `laneSide` usa il numero di corsie
 - Musica: con `nav.duck` l'audio è `transient` solo mentre parla, poi l'AudioContext si sospende (`idle`)
 - Traffico sulla mappa: il protocollo `code://` toglie il verde dalle immagini TomTom
+- Vista agli incroci (`nav.man`, solo auto): `manView` in `startDrive` dà inclinazione, zoom e orientamento per tipo di manovra; nelle rotonde la mappa resta ferma sull'ingresso (`s.dir`) fino all'uscita (`s.out`)
 - Vista a piedi: `cam.walk`, usata da `guideCam()`
 - Auto parcheggiata: `park` (`lido-park`); il ritorno a piedi usa `walkWas` per non cambiare il mezzo salvato
 - Link: `readLink` legge Google Maps, Mappe, Waze, OSM e coordinate; si aprono da "Apri un link copiato", incollando nella ricerca o con `?link=`. I link corti non si possono risolvere dal browser
