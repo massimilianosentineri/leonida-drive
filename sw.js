@@ -1,6 +1,6 @@
 /* App e mappa anche senza rete. Percorsi, ricerca e traffico passano sempre dalla rete */
-const APP='leonida-app-2',MAPPA='leonida-mappa-1',LIB='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl';
-const BASE=['./','manifest.webmanifest','icona-180.png','icona-192.png','autovelox.json','voce-worker.js',LIB+'.js',LIB+'.css'];
+const APP='leonida-app-3',MAPPA='leonida-mappa-1',LIB='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl';
+const BASE=['./','manifest.webmanifest','icona-180.png','icona-192.png','autovelox.json','ztl.json','voce-worker.js',LIB+'.js',LIB+'.css'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(APP).then(c=>Promise.allSettled(BASE.map(u=>c.add(u)))))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(k=>Promise.all(k.filter(n=>/^leonida-(app|mappa)-/.test(n)&&n!==APP&&n!==MAPPA).map(n=>caches.delete(n))))])));
 let n=0;

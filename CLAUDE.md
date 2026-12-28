@@ -16,7 +16,7 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Pubblicazione: push su `main`, GitHub Pages si aggiorna in un paio di minuti
 
 ## Servizi (gratuiti, senza chiave, con limiti d'uso)
-- Mappa OpenFreeMap; ricerca Photon mentre si scrive e Nominatim solo premendo Invio (al massimo una richiesta al secondo); percorsi, corsie e limiti di velocità da Valhalla FOSSGIS (riserva OSRM, senza limiti), al massimo una richiesta al secondo; traffico TomTom facoltativo, con la chiave dell'utente; autovelox dal file `autovelox.json` (solo Italia, da OpenStreetMap), che si rigenera a mano da Actions, "Aggiorna autovelox"
+- Mappa OpenFreeMap; ricerca Photon mentre si scrive e Nominatim solo premendo Invio (al massimo una richiesta al secondo); percorsi, corsie e limiti di velocità da Valhalla FOSSGIS (riserva OSRM, senza limiti), al massimo una richiesta al secondo; traffico TomTom facoltativo, con la chiave dell'utente; autovelox dal file `autovelox.json` (solo Italia, da OpenStreetMap), che si rigenera a mano da Actions, "Aggiorna autovelox e ZTL"
 
 ## Note
 - La versione dentro Claude (dati di Monaco inclusi) si attiva solo con `<meta name="demo">`: qui non serve
@@ -33,5 +33,8 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Freccia a tre quarti dello schermo quando la mappa la segue: `arrowPad`, calcolato in `lift()`
 - Voce scelta: `startVoice` la riprende all'apertura; la scelta (`nav.voce`) non va mai azzerata se un avvio non riesce
 - Crediti: la "i" in basso a sinistra non va tolta, OpenMapTiles e OpenStreetMap chiedono il credito in un angolo della mappa; elenco completo in `creditPanel()`
+- ZTL: `ztl.json` (`[nome, orari, contorno]`, da `dati/ztl.py`); `getRoutes` rifà il percorso con `exclude_polygons` di Valhalla, tranne se si parte o si arriva dentro
+- Dettagli dei posti: `osmInfo` chiede a Nominatim (lookup) solo aprendo un posto; l'id OSM viene dalla mappa (id = osm*10 + 1 nodo, 2 via, 3 relazione)
+- Auto parcheggiata: `park` (`lido-park`); il ritorno a piedi usa `walkWas` per non cambiare il mezzo salvato
 - Link: `readLink` legge Google Maps, Mappe, Waze, OSM e coordinate; si aprono da "Apri un link copiato", incollando nella ricerca o con `?link=`. I link corti non si possono risolvere dal browser
 - Orizzontale basso (`car()`, `leftPad`): formato da auto, pannelli a sinistra. CarPlay vero richiede un'app nativa con autorizzazione Apple per la navigazione: non fattibile come web app

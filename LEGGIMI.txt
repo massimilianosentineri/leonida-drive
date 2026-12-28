@@ -20,13 +20,16 @@ Consigli per la guida
 - Senza rete: l'app si apre e mostra le zone già viste; in guida scarica in anticipo i prossimi 30 km. Ricerca e nuovi percorsi richiedono la rete.
 - Voce: in Impostazioni, Voce della guida scegli Paola, Serena o Riccardo. Si scaricano una volta (60-90 MB) e poi parlano dal telefono.
 - Troppe icone sulla mappa? Impostazioni, Icone, "Quali vedere".
+- ZTL: il percorso evita quelle segnate su OpenStreetMap, ma l'elenco non è completo e gli orari possono mancare. Valgono sempre i cartelli.
+- Orari, telefono e sito dei posti: da OpenStreetMap, dove qualcuno li ha inseriti.
+- Auto parcheggiata: si salva a fine guida; la ritrovi toccando la barra di ricerca vuota. Resta solo sul telefono.
 - Bussola: su iPhone, al primo tocco, consenti l'accesso a movimento e orientamento. iPhone lo chiede a ogni apertura; si può spegnere in Impostazioni, Avvisi e bussola.
 
 Servizi gratuiti usati, senza chiavi
 - Mappa: OpenFreeMap (dati OpenStreetMap)
 - Ricerca: Photon di komoot e Nominatim di OpenStreetMap
 - Percorsi, corsie e limiti: Valhalla di FOSSGIS, con OSRM di FOSSGIS come riserva
-- Autovelox: elenco per l'Italia da OpenStreetMap, nel file autovelox.json. Per aggiornarlo: Actions, "Aggiorna autovelox", Run workflow
+- Autovelox: elenco per l'Italia da OpenStreetMap, nel file autovelox.json. Per aggiornarlo: Actions, "Aggiorna autovelox e ZTL", Run workflow
 - Prezzi carburanti: open data del Ministero (MIMIT), licenza IODL 2.0
 - Voci: Piper, scaricate da Hugging Face e jsDelivr (Serena: dati "committa/serena-synthetic-it-27h", CC-BY-4.0)
 - Traffico (facoltativo, con la tua chiave): TomTom

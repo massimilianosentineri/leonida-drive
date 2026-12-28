@@ -39,6 +39,7 @@ const CATS=[
 ['culto','Luoghi di culto',C.civico,8,[['f','M12 2.500c3.700 2.700 7 5 7 9.500v9H5v-9c0-4.500 3.300-6.800 7-9.500z'],['x','M9.500 21v-5a2.500 2.500 0 0 1 5 0v5z']],['place_of_worship'],[]],
 ['acqua','Fontanelle e bagni',C.mare,11,[['f','M12 2.500c3.500 4.600 6.500 7.800 6.500 12a6.500 6.500 0 0 1-13 0c0-4.200 3-7.400 6.500-12z'],['z','M9 15a3.200 3.200 0 0 0 3 3.200',1.700]],['toilets','drinking_water'],[]],
 ['tu','La tua freccia','#d92672',0,[['f','M12 2.500l8 18.500-8-4.300L4 21z']],[],[]],
+['parcheggiata','La tua auto','#e0901f',0,[['f','M6.300 4.500h11.400l2.800 7v8.500h-3.300v-2.300H6.800V20H3.500v-8.500z'],['x','M7.900 6.700h8.200l1.700 4.300H6.200z'],['x',circ(7,14.300,1.300)],['x',circ(17,14.300,1.300)]],[],[]],
 ['casa','Casa','#2b9270',0,[['f','M12 3l9.500 8.500h-2.700V20.500H5.200v-9H2.500z'],['x','M10 20.500v-6h4v6z']],[],[]],
 ['lavoro','Lavoro','#2f7fd0',0,[['f','M3 8h18v12H3z'],['s','M8.500 7.500V5h7v2.500',2],['z','M3.500 13.500h17',1.500]],[],[]],
 ['arrivo','Destinazione','#d92672',0,[['f','M5.500 3h2.300v18.500H5.500z'],['f','M8.500 4l12 4.700-12 4.800z']],[],[]],
@@ -71,7 +72,7 @@ musei:['#9fb6f7','q',[['s','M8 6.500L12 2.300l4 4.200',1.800],['f','M2.500 6h19v
 municipio:['#ffffff','q',[['f','M12 5l10 5.200v1.900H2V10.200z'],['s','M12 5V1.700h4',1.600],['f','M4 13.200h3v5H4zM8.300 13.200h2.900v5H8.300zM12.800 13.200h2.900v5h-2.900zM17 13.200h3v5h-3z'],['f','M2 19.300h20v2.500H2z']]],
 culto:['#c9a6f7','c',[['s','M12 1.700v5.500M9.900 3.700h4.200',1.700],['f','M12 6l4.300 4v3l5 2.700v6H2.700v-6l5-2.700v-3z'],['x','M10 21.700v-3.500a2 2 0 0 1 4 0v3.500z'],['x',circ(12,12.300,1.300)]]]};
 function tilePath(g,sh,m){const x=6.500+m,y=14.500+m,w=83-2*m;g.beginPath();if(sh==='c')g.arc(48,56,w/2,0,7);else if(sh==='o'){const k=24-m*.6;g.moveTo(x+k,y);g.lineTo(x+w-k,y);g.lineTo(x+w,y+k);g.lineTo(x+w,y+w-k);g.lineTo(x+w-k,y+w);g.lineTo(x+k,y+w);g.lineTo(x,y+w-k);g.lineTo(x,y+k);g.closePath()}else g.roundRect(x,y,w,w,20-m)}
-function drawTile(g,cat,o,k){const[bc,sh,art]=BOLD[cat.id]||[cat.id==='salvati'?'#ffd35f':cat.id==='casa'?'#27e6cf':TILE[cat.color]||'#ffffff','q',cat.art],fill=o.color||bc;
+function drawTile(g,cat,o,k){const[bc,sh,art]=BOLD[cat.id]||[cat.id==='salvati'||cat.id==='parcheggiata'?'#ffd35f':cat.id==='casa'?'#27e6cf':TILE[cat.color]||'#ffffff','q',cat.art],fill=o.color||bc;
  g.fillStyle='#000';tilePath(g,sh,0);g.fill();g.fillStyle=fill;tilePath(g,sh,4.300);g.fill();
  g.save();tilePath(g,sh,4.300);g.clip();if(o.img)contain(g,o.img,48,56,54*k,54*k);else{const z=(sh==='q'?2.350:2.150)*k;g.translate(48,56);g.scale(z,z);g.translate(-12,-12);glyph(g,art,fill,'#000')}g.restore()}
 function drawIcon(cat,o={},scale=1){

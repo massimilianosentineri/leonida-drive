@@ -86,6 +86,10 @@ function mapStyle(T,src,st){
   'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true},{minzoom:14,filter:['!=',['get','hide_3d'],true]});
  // scritte
  const txt=(id,layer,filter,layout,paint,o={})=>add(id,'symbol',layer,{'text-color':T.label,'text-halo-color':T.halo,'text-halo-width':1.8,...paint},{filter,layout:{'text-font':UI_FONT,'text-field':NAME,...layout},...o});
+ // ZTL: velo scuro trasparente e contorno rosso, sopra gli edifici così si vede anche in 3D
+ const dark=/night|notte/.test(T.name);
+ L.push({id:'ztl',type:'fill',source:'ztl',minzoom:10,paint:{'fill-color':dark?'#b01226':'#5e1420','fill-opacity':dark?.24:.36,'fill-antialias':false}},
+  {id:'ztl-e',type:'line',source:'ztl',minzoom:10,layout:{'line-join':'miter'},paint:{'line-color':dark?'#e0253a':'#7d0b17','line-width':zoom(10,1.2,14,3,16,5.5,18,8)}});
  txt('road-n','transportation_name',cls(...main,...mid,'minor','service'),{'symbol-placement':'line','text-size':zoom(13,11,16,13,19,22),'text-rotation-alignment':'map','text-pitch-alignment':'viewport','symbol-spacing':320},{'text-color':T.roadText,'text-halo-color':T.roadHalo||T.main,'text-halo-width':1.6},{minzoom:14});
  txt('sea-n','water_name',['!=',['get','class'],'swimming_pool'],{'text-size':14,'text-max-width':7,'symbol-placement':'point'},{'text-color':T.shore,'text-halo-color':T.water,'text-halo-width':1.5},{minzoom:9});
  const icon=['concat','i-',CAT_EXPR];
@@ -101,7 +105,7 @@ function mapStyle(T,src,st){
  txt('land-n','place',cls('country'),{'text-font':ZONE_FONT,'text-size':20,'text-max-width':7},{'text-halo-width':2.4},{maxzoom:6});
  const pin=(id,source)=>L.push({id,type:'symbol',source,...(source==='cams'?{minzoom:9.5}:{}),layout:{'icon-image':['get','icon'],'icon-size':['*',st.size/100,['get','k']],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':source!=='saved'}});
  pin('saved','saved');pin('cams','cams');pin('sel','sel');
- return{version:8,name:'Leonida Drive '+T.name,sources:{map:src,route:{type:'geojson',data:st.route},alt:{type:'geojson',data:st.alt},near:{type:'geojson',lineMetrics:true,data:st.near},jam:{type:'geojson',data:st.jam},...(st.flow?{flow:{type:'raster',tiles:[st.flow],tileSize:512,maxzoom:20,attribution:'© TomTom'}}:{}),cams:{type:'geojson',data:st.cams},acc:{type:'geojson',data:st.acc},saved:{type:'geojson',data:st.saved},sel:{type:'geojson',data:st.sel}},layers:L,
+ return{version:8,name:'Leonida Drive '+T.name,sources:{map:src,route:{type:'geojson',data:st.route},alt:{type:'geojson',data:st.alt},near:{type:'geojson',lineMetrics:true,data:st.near},jam:{type:'geojson',data:st.jam},ztl:{type:'geojson',data:st.ztl},...(st.flow?{flow:{type:'raster',tiles:[st.flow],tileSize:512,maxzoom:20,attribution:'© TomTom'}}:{}),cams:{type:'geojson',data:st.cams},acc:{type:'geojson',data:st.acc},saved:{type:'geojson',data:st.saved},sel:{type:'geojson',data:st.sel}},layers:L,
   light:{anchor:'map',position:[1.4,235,48],color:T.light,intensity:T.glow?.3:.3},
   sky:{'sky-color':T.sky,'horizon-color':T.horizon,'fog-color':T.haze,'sky-horizon-blend':.85,'horizon-fog-blend':.6,'fog-ground-blend':.6,'atmosphere-blend':0}};
 }
