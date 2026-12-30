@@ -24,6 +24,7 @@ Consigli per la guida
 - Stop e semafori: da OpenStreetMap, l'elenco non è completo. Fai sempre attenzione ai segnali veri.
 - Orari, telefono e sito dei posti: da OpenStreetMap, dove qualcuno li ha inseriti.
 - Auto parcheggiata: si salva a fine guida; la ritrovi toccando la barra di ricerca vuota. Resta solo sul telefono.
+- Musica alla partenza: in Impostazioni scegli la playlist di Spotify. Per l'avvio automatico servono Spotify Premium e un Client ID gratuito, che resta solo sul telefono.
 - Bussola: su iPhone, al primo tocco, consenti l'accesso a movimento e orientamento. iPhone lo chiede a ogni apertura; si può spegnere in Impostazioni, Avvisi e bussola.
 
 Servizi gratuiti usati, senza chiavi
@@ -34,4 +35,5 @@ Servizi gratuiti usati, senza chiavi
 - Prezzi carburanti: open data del Ministero (MIMIT), licenza IODL 2.0
 - Voci: Piper, scaricate da Hugging Face e jsDelivr (Serena: dati "committa/serena-synthetic-it-27h", CC-BY-4.0)
 - Traffico (facoltativo, con la tua chiave): TomTom
+- Musica (facoltativa, con il tuo account): Spotify
 Ricevono solo quello che serve: il testo cercato, partenza e arrivo, la linea del percorso.
