@@ -27,6 +27,7 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Pack di colori: Leonida (`neon` nel codice, con versioni `...guida` usate solo durante la guida) e Miami (`classica`: giorno, tramonto, notte). Con Leonida, o con un set di icone importato, le icone sono tessere (`BOLD` e `drawTile` in `src/icons.js`)
 - `sw.js`: app e mappa senza rete. Se cambia la versione di MapLibre va aggiornata anche lì; per svuotare le copie, alza il numero in `APP`
 - `dati/`: script Python per `autovelox.json` (con senso di marcia, dove noto) e per i carburanti MIMIT. I prezzi si aggiornano ogni mattina da Actions e vanno solo nel ramo `dati`, che ha sempre un solo commit
+- Batteria: la mappa si ridisegna solo se la vista cambia (`shoot` in guida, `glide` e `followLoop` fuori, massimo 30 al secondo e almeno mezzo pixel); da fermi zero ridisegni. `nav.eco`: guida a 30 fotogrammi e densità 1,5. Bussola spenta sopra i 10 km/h (`sensor`)
 - Prestazioni: densità della mappa limitata a 2x, percorso disegnato a pezzi in guida (`paintRoute`), niente sfocature CSS sopra la mappa
 - Impostazioni: elenco `settings()` con una pagina per voce; la vista predefinita sta in `cam` (`lido-cam`: pulsante freccia e guida)
 - `hide` (`lido-hide`): categorie nascoste sulla mappa; i filtri in alto le mostrano comunque

@@ -24,6 +24,7 @@ Consigli per la guida
 - Stop e semafori: da OpenStreetMap, l'elenco non è completo. Fai sempre attenzione ai segnali veri.
 - Orari, telefono e sito dei posti: da OpenStreetMap, dove qualcuno li ha inseriti.
 - Auto parcheggiata: si salva a fine guida; la ritrovi toccando la barra di ricerca vuota. Resta solo sul telefono.
+- Batteria: Impostazioni, "Risparmio batteria" rende la guida meno dispendiosa. Aiutano anche la luce di notte e lo schermo meno luminoso.
 - Musica alla partenza: in Impostazioni scegli la playlist di Spotify. Per l'avvio automatico servono Spotify Premium e un Client ID gratuito, che resta solo sul telefono.
 - Bussola: su iPhone, al primo tocco, consenti l'accesso a movimento e orientamento. iPhone lo chiede a ogni apertura; si può spegnere in Impostazioni, Avvisi e bussola.
 
