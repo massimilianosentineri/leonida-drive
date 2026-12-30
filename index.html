@@ -573,7 +573,18 @@ function setMe(p,heading,acc){me={...me,at:p,heading:heading??me?.heading??0,acc
  mark.setLngLat(p).setRotation(me.heading);if(!drive&&acc!=null)map.getSource('acc')?.setData(ring())}
 
 /* ---------- Posizione ---------- */
-let watch;
+let watch,live=null; // live: ultima lettura filtrata, da cui stimare la posizione a ogni fotogramma fuori dalla guida
+const speedAt=(l,t)=>Math.max(0,l.v+l.a*Math.min(t,1.5))*Math.max(0,Math.min(1,2-t/1.6)), // senza nuove letture rallenta e in circa 3 secondi si ferma
+ headAt=(l,t)=>l.h+l.w*Math.min(t,1.2);
+function ahead(l,t){if(!l.ok||l.h==null||l.v<1)return l.at;let[x,y]=l.at;const n=Math.max(1,Math.ceil(t/.25)),dt=t/n,kx=111320*Math.cos(y*Math.PI/180);for(let i=0;i<n;i++){const u=(i+.5)*dt,s=speedAt(l,u)*dt,r=headAt(l,u)*Math.PI/180;x+=Math.sin(r)*s/kx;y+=Math.cos(r)*s/110540}return[x,y]}
+/* Fuori dalla guida la freccia avanza da sola tra una lettura del GPS e l'altra */
+let ringT=0;
+function glide(dt){if(!live||!me?.at)return;const age=Math.min(4,(performance.now()-live.t)/1000),tg=ahead(live,age),far=dist(me.at,tg),go=live.ok&&live.h!=null&&live.v>=1&&age<4;let p=tg,h=me.heading;
+ if(live.v<.5&&far<1.5&&me.speed<.5)p=me.at; // da fermi niente micro-movimenti, risparmia batteria
+ else
+ if(far<Math.max(60,live.v*4)){const q=go?ahead({...live,at:me.at,v:speedAt(live,age),a:0,h:headAt(live,age),w:0},dt):me.at,k=1-Math.exp(-dt*2.5);p=[q[0]+(tg[0]-q[0])*k,q[1]+(tg[1]-q[1])*k]}
+ if(live.h!=null&&!still())h=(h+turnTo(h,headAt(live,age))*(1-Math.exp(-dt*6))+360)%360;
+ if(dist(p,me.at)<.02&&Math.abs(turnTo(me.heading,h))<.1)return;setMe(p,h);if(me.acc>12&&performance.now()-ringT>150){ringT=performance.now();map.getSource('acc')?.setData(ring())}}
 function locate(fly=true){
  if(DEMO){if(fly)map.flyTo({center:me.at,zoom:16.6,pitch:62,duration:900});toast('Zona di prova: la posizione è simulata');return}
  if(!navigator.geolocation)return toast('Questo browser non dà la posizione');
@@ -583,9 +594,10 @@ function locate(fly=true){
  let first=true,kv=null,prev=null; // filtro: pesa ogni lettura secondo la precisione dichiarata dal telefono
  watch=navigator.geolocation.watchPosition(({coords:c,timestamp:ts})=>{const raw=[c.longitude,c.latitude],a=c.accuracy||20;
   let sp=c.speed,h=c.heading;if(prev){const dt=Math.max(.2,(ts-prev.ts)/1000),m=dist(prev.raw,raw);if(sp==null||isNaN(sp))sp=dt<8&&m>a*.3?Math.min(60,m/dt):0;if((h==null||isNaN(h))&&m>Math.max(6,a*.4))h=brg(prev.raw,raw)}sp=Math.max(0,sp||0);if(h!=null&&(isNaN(h)||sp<1.2))h=null;
-  let p=raw;if(kv!=null&&me&&!drive){const dt=Math.max(.2,(ts-prev.ts)/1000);kv+=dt*(sp*sp+2);const k=kv/(kv+a*a);p=[me.at[0]+(raw[0]-me.at[0])*k,me.at[1]+(raw[1]-me.at[1])*k];kv*=1-k;if(dist(p,raw)>a*2){p=raw;kv=a*a}}else kv=a*a;prev={raw,ts};
+  let p=raw;const gap=prev?Math.max(.2,(ts-prev.ts)/1000):1;if(kv!=null&&live&&!drive){const e=ahead(live,Math.min(gap,3));kv+=gap*(sp*sp*.3+2);const k=kv/(kv+a*a);p=[e[0]+(raw[0]-e[0])*k,e[1]+(raw[1]-e[1])*k];kv*=1-k;if(dist(p,raw)>a*2){p=raw;kv=a*a}}else kv=a*a;prev={raw,ts};
+  const late=Date.now()-ts,ok=live&&gap<4;live=drive?null:{at:p,ok:!!ok,v:sp,a:ok?Math.max(-4,Math.min(2,(sp-live.v)/gap)):0,h,w:ok&&h!=null&&live.h!=null?Math.max(-40,Math.min(40,turnTo(live.h,h)/gap)):0,t:performance.now()-(late>0&&late<3000?Math.min(late,1000):0)};
   if(drive&&!drive.sim){me.speed=sp;me.raw=raw;me.acc=a;drive.fix(raw,a,sp,h)}
-  else if(!drive){if(park?.live){if(sp>2.5&&Date.now()-park.t<9e5&&dist(park.at,raw)<1500)setPark(raw,true);else if(sp<.6||Date.now()-park.t>9e5){park.live=false;store.set('park',park)}}me??={};me.speed=sp;me.raw=raw;if(h!=null)me.sure=true;setMe(p,h!=null&&!still()?h:undefined,a);if(follow&&first)map.easeTo({center:p,zoom:cam.map.z,pitch:cam.map.p,padding:arrowPad,duration:1400})}
+  else if(!drive){if(park?.live){if(sp>2.5&&Date.now()-park.t<9e5&&dist(park.at,raw)<1500)setPark(raw,true);else if(sp<.6||Date.now()-park.t>9e5){park.live=false;store.set('park',park)}}me??={};me.speed=sp;me.raw=raw;if(h!=null)me.sure=true;if(first||!me.at)setMe(p,h!=null&&!still()?h:undefined,a);else{me.acc=a;if(a<=12)map.getSource('acc')?.setData(ring())}if(follow&&first)map.easeTo({center:p,zoom:cam.map.z,pitch:cam.map.p,padding:arrowPad,duration:1400})}
   if(first)toast(a>150?'Posizione approssimativa. In Impostazioni, Privacy, Localizzazione attiva “Posizione esatta” per Safari.':`Posizione trovata, precisione circa ${Math.round(a)} m`,a>150?7000:3000);first=false},
   e=>{if(e.code!==1&&me)return;if(e.code===1){navigator.geolocation.clearWatch(watch);watch=null;$('locate').setAttribute('aria-pressed',false)}toast(e.code===1?'Posizione bloccata: attivala nelle impostazioni del browser per questo sito':'Posizione non trovata, riprova all’aperto',5000)},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
 /* Bussola: da fermi la freccia e la mappa girano con il telefono */
@@ -595,10 +607,11 @@ function compass(){if(comp)return;comp=true;
  addEventListener('ondeviceorientationabsolute'in window?'deviceorientationabsolute':'deviceorientation',e=>{const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h==null||h<0)return;cH=(h+(screen.orientation?.angle??window.orientation??0)+360)%360;cT=Date.now()})}
 function askCompass(){const D=window.DeviceOrientationEvent;if(comp||DEMO||!D||!nav.compass)return;if(D.requestPermission)D.requestPermission().then(r=>r==='granted'&&compass()).catch(()=>{});else compass()} // su iPhone il permesso si può chiedere solo dopo un tocco
 function followLoop(){let last=0,go=false; // askCompass() all'avvio riesce solo se il permesso c'è già
- const f=t=>{requestAnimationFrame(f);const dt=Math.min(.1,(t-last)/1000);last=t;if(!me||drive)return;
+ const f=t=>{requestAnimationFrame(f);const dt=Math.min(.1,(t-last)/1000);last=t;if(drive)live=null;if(!me||drive)return;const was=me.at;glide(dt);
   if(still()){const x=turnTo(me.heading,cH);go=Math.abs(x)>(go?.2:1);if(go){setMe(me.at,(me.heading+x*Math.min(1,dt*9)+360)%360);me.sure=true}}
   if(!follow||tuning||touching||map.isMoving()||!$('studio').hidden)return;
-  const c=map.getCenter().toArray(),m=dist(c,me.at),x=me.sure?turnTo(map.getBearing(),me.heading):0;const P=map.getPadding(),q=Math.min(1,dt*7),near=['top','bottom','left','right'].every(n=>Math.abs((P[n]||0)-arrowPad[n])<1);if(m<.3&&Math.abs(x)<.3&&near)return;
+  const c=map.getCenter().toArray();if(was){c[0]+=me.at[0]-was[0];c[1]+=me.at[1]-was[1]} // la mappa scorre insieme alla freccia
+  const m=dist(c,me.at),x=me.sure?turnTo(map.getBearing(),me.heading):0;const P=map.getPadding(),q=Math.min(1,dt*7),near=['top','bottom','left','right'].every(n=>Math.abs((P[n]||0)-arrowPad[n])<1);if(m<.3&&Math.abs(x)<.3&&near&&(!was||dist(was,me.at)<.02))return;
   const k=Math.min(1,dt*5);spin=true;map.jumpTo({center:[c[0]+(me.at[0]-c[0])*k,c[1]+(me.at[1]-c[1])*k],bearing:map.getBearing()+x*Math.min(1,dt*7),...(near?{}:{padding:Object.fromEntries(Object.entries(arrowPad).map(([n,v])=>[n,(P[n]||0)+(v-(P[n]||0))*q]))})});spin=false};
  requestAnimationFrame(f)}
 function unfollow(){follow=false;$('locate').setAttribute('aria-pressed',false)}

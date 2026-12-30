@@ -45,6 +45,7 @@ Web app personale: mappa e navigatore 3D per iPhone in stile videogioco. Interfa
 - Traffico sulla mappa: il protocollo `code://` toglie il verde dalle immagini TomTom
 - Vista agli incroci (`nav.man`, solo auto): `manView` in `startDrive` dà inclinazione, zoom e orientamento per tipo di manovra; nelle rotonde (`turn`) la vista è dall'alto fino all'uscita (`s.out`) e la mappa gira con l'auto, davanti sempre in alto
 - Musica alla partenza (`nav.mus`, solo auto): Spotify Web API con PKCE, senza secret; Client ID, accesso e playlist solo in localStorage (`lido-sp-id`, `lido-sp-tok`, `lido-sp-list`). `spPlay` avvia, `music` in `startDrive` riprova al ritorno da Spotify; senza collegamento c'è il pulsante "Apri"
+- Fuori dalla guida: `glide` muove la freccia a ogni fotogramma stimando la posizione dall'ultima lettura GPS filtrata (`live`: velocità, direzione, curva, frenata); `followLoop` fa scorrere la mappa insieme
 - Vista a piedi: `cam.walk`, usata da `guideCam()`
 - Auto parcheggiata: `park` (`lido-park`); il ritorno a piedi usa `walkWas` per non cambiare il mezzo salvato
 - Link: `readLink` legge Google Maps, Mappe, Waze, OSM e coordinate; si aprono da "Apri un link copiato", incollando nella ricerca o con `?link=`. I link corti non si possono risolvere dal browser
